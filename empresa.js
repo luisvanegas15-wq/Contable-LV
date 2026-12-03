@@ -9,6 +9,8 @@ var CUENTAS = {
  '2520':'Prima de servicios', '2525':'Vacaciones consolidadas',
  '1520':'Maquinaria y equipo', '1705':'Gastos pagados por anticipado', '2105':'Obligaciones financieras (bancos)',
  '5115':'Impuestos (GMF)', '5130':'Seguros', '5305':'Gastos financieros',
+ '1405':'Materias primas', '1410':'Productos en proceso', '1430':'Productos terminados',
+ '4120':'Industrias manufactureras (ventas)', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -88,6 +90,25 @@ var EMPRESA = {
     {d:'El extracto bancario de marzo muestra un GMF (4 por mil) de $95.000 y comisiones bancarias de $15.000 que aún no estaban registradas.', l:[['D','5115',95000],['D','5305',15000],['C','1110',110000]], h:'Son partidas que se descubren al conciliar: el GMF es un impuesto y las comisiones un gasto financiero.'},
     {d:'Se registra la depreciación de marzo: $100.000 del equipo de oficina y $100.000 de la máquina (12.000.000 ÷ 10 años ÷ 12 meses).', l:[['D','5160',200000],['C','1592',200000]], h:'La depreciación de los dos activos suma $200.000.'}
    ]}
+  ,
+  {id:'m4', n:'Mes 4 · Abril 2026', t:'Producción propia: costos por órdenes', sem:'Semestres 3 y 4', nota:'Café Montaña empieza a tostar y empacar su propio café. Orden de producción OP-01: 500 bolsas de 500 g. Para concentrarse en costos, la compra de materia prima no lleva IVA ni retención en este ejercicio.',
+   ops:[
+    {d:'Se compra café verde (materia prima) a crédito por $5.000.000.', l:[['D','1405',5000000],['C','2205',5000000]], h:'La materia prima es un inventario: aumenta 1405 y nace la deuda con el proveedor.'},
+    {d:'Se envían a producción $4.000.000 de café verde para la orden OP-01.', l:[['D','1410',4000000],['C','1405',4000000]], h:'La materia prima pasa a productos en proceso.'},
+    {d:'El costo del tostador asignado a la orden OP-01 es $1.500.000 (mano de obra directa), que queda por pagar.', l:[['D','1410',1500000],['C','2505',1500000]], h:'La mano de obra directa también se acumula en productos en proceso.'},
+    {d:'Costos indirectos de fabricación de la orden: energía de la tostadora $350.000 y empaques $150.000 pagados por el banco, y depreciación de la máquina de abril $100.000.', l:[['D','1410',600000],['C','1110',500000],['C','1592',100000]], h:'Los CIF se suman a la producción en proceso. Desde este mes la depreciación de la máquina es costo de producción, no gasto.'},
+    {tipo:'form', d:'Llena la hoja de costos de la orden OP-01 (500 bolsas).', h:'Costo total = MP + MOD + CIF. Costo unitario = costo total ÷ unidades producidas.',
+     campos:[['Materia prima',4000000],['Mano de obra directa',1500000],['Costos indirectos de fabricación',600000],['Costo total de la orden',6100000],['Unidades producidas',500],['Costo unitario por bolsa',12200]]},
+    {d:'Se termina la orden OP-01 y las 500 bolsas pasan a la bodega de producto terminado.', l:[['D','1430',6100000],['C','1410',6100000]], h:'El costo total de la orden pasa de productos en proceso a productos terminados.'},
+    {d:'Se venden de contado 400 bolsas a $25.000 cada una, más IVA del 5 % ($500.000). El comprador es persona natural y no practica retención.', l:[['D','1110',10500000],['C','4120',10000000],['C','2408',500000]], h:'400 × 25.000 = 10.000.000 de ingreso por producción propia; el café tostado lleva IVA del 5 %.'},
+    {d:'Se registra el costo de las 400 bolsas vendidas.', l:[['D','6120',4880000],['C','1430',4880000]], h:'400 bolsas × $12.200 de costo unitario = $4.880.000.'},
+    {d:'El cliente del mes 3 paga su deuda de $11.650.000.', l:[['D','1110',11650000],['C','1305',11650000]], h:'Entra dinero al banco y se cancela la cuenta por cobrar.'},
+    {d:'Se paga al proveedor de mercancía el saldo de $9.320.000 del mes 3.', l:[['D','2205',9320000],['C','1110',9320000]], h:'Disminuye la deuda con el proveedor.'},
+    {d:'Se paga el arriendo de abril: $1.200.000 con retención del 3,5 % ($42.000).', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que en los meses anteriores.'},
+    {d:'Se causa y se paga en el mismo día la nómina administrativa de abril (Camilo y Laura), con los mismos valores de febrero. Las prestaciones quedan por pagar.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual al asiento del mes 2, pero el neto y la PILA salen de una vez del banco.'},
+    {d:'Gasto de seguro de abril y depreciación del equipo de oficina de abril.', l:[['D','5130',200000],['D','5160',100000],['C','1705',200000],['C','1592',100000]], h:'Seguro: 200.000 contra gastos pagados por anticipado. Depreciación de oficina: 100.000 (la de la máquina ya fue a producción).'}
+   ]}
+
 
 
  ]
