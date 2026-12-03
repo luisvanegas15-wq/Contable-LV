@@ -75,7 +75,7 @@ h2.sec{font-size:21px;margin:2px 0 12px}
 .tema:last-child{border-bottom:none}
 .ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:1px}
 .tema.on .ck{background:var(--ok);border-color:var(--ok)}
-.tema.on span:last-child{color:var(--muted);text-decoration:line-through}
+.tema.on .tx span{color:var(--muted);text-decoration:line-through}
 .ck{font-weight:800}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;padding:8px 4px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
@@ -140,6 +140,10 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 .fl .pista{display:block;color:#B45309;font-size:11.5px;margin-top:2px}
 [data-tema="oscuro"] .paper{filter:brightness(.92)}
 .caso{background:var(--soft);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.55;margin-bottom:12px}
+.tema .tx{flex:1;text-align:left;font-size:14px;display:flex;justify-content:space-between;gap:8px;color:inherit}
+.tema .tx i{font-style:normal;color:var(--muted);font-size:12px;flex:none;margin-top:2px}
+.expl{margin:4px 0 4px 32px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;line-height:1.55}
+.expl .ej{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -174,7 +178,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- INICIO -->
  <section id="v-inicio">
-  <div class="banner">Versión de prueba. Nuevo: simuladores de formularios DIAN. Pronto: empresa ficticia y ejercicios.</div>
+  <div class="banner">Versión de prueba. Nuevo: resúmenes de los semestres 1 a 4 y simuladores DIAN.</div>
   <div class="card hero">
    <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
    <div class="grow">
@@ -297,6 +301,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
 <script src="data.js"></script>
 <script src="sims.js"></script>
+<script src="resumenes.js"></script>
 <script>
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -405,12 +410,16 @@ function abrirMateria(id){
     '<div class="card"><h3>Estado</h3><div class="seg" id="mEst"><button data-e="p" class="'+(e==='p'?'on':'')+'">Pendiente</button><button data-e="c" class="'+(e==='c'?'on':'')+'">Cursando</button><button data-e="a" class="'+(e==='a'?'on':'')+'">Aprobada</button></div>'+
     '<label class="f" for="mNota">Nota final (0 a 5)</label><input id="mNota" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="Ej.: 4.2" value="'+(data.nota[m.id] !== undefined ? data.nota[m.id] : '')+'"></div>'+
     '<div class="card"><h3>Temas <small id="mCnt">'+v.length+'/'+m.t.length+' vistos</small></h3><div class="bar" style="margin-bottom:6px"><i id="mBar" style="width:'+pctMat(m)+'%"></i></div>'+
-    m.t.map(function(t,i){ var on = v.indexOf(i) > -1; return '<button class="tema'+(on?' on':'')+'" data-t="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><span>'+esc(t)+'</span></button>'; }).join('')+'</div>'+
-    '<div class="banner" style="margin-bottom:0">📚 Resúmenes completos, ejemplos y ejercicios de esta materia llegan en la fase 2.</div>';
+    m.t.map(function(t,i){ var on = v.indexOf(i) > -1, r = RES[m.id] && RES[m.id][i];
+      return '<div class="tema'+(on?' on':'')+'" data-t="'+i+'"><button class="ck" aria-label="Marcar visto">'+(on?'✓':'')+'</button><button class="tx" data-tx="'+i+'"><span>'+esc(t)+'</span>'+(r?'<i>Ver ▾</i>':'')+'</button></div>'+
+        (r ? '<div class="expl" id="ex'+i+'" hidden>'+esc(r[0])+(r[1] ? '<div class="ej">✏️ '+esc(r[1])+'</div>' : '')+'</div>' : '');
+    }).join('')+'</div>'+
+    (RES[m.id] ? '<p class="muted" style="font-size:12px;margin:0 4px">Toca un tema para leer su resumen y marca ✓ cuando lo hayas visto.</p>' : '<div class="banner" style="margin-bottom:0">📚 Los resúmenes de esta materia llegan en la próxima actualización.</div>');
   $('sheetBg').hidden = false;
   $('mEst').onclick = function(ev){ var b = ev.target.closest('[data-e]'); if (!b) return; data.estado[m.id] = b.dataset.e; guardar(); this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); pintar(); };
   $('mNota').onchange = function(){ var n = parseFloat(this.value.replace(',','.')); if (isNaN(n)) { delete data.nota[m.id]; } else { n = Math.max(0, Math.min(5, n)); data.nota[m.id] = n; this.value = n; if (n >= 3 && data.estado[m.id] !== 'a') { data.estado[m.id]='a'; $('mEst').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.e==='a'); }); toast('¡Materia aprobada! 🎉'); } } guardar(); pintar(); };
-  $('sheet').querySelectorAll('.tema').forEach(function(b){ b.onclick = function(){
+  $('sheet').querySelectorAll('.tx').forEach(function(t){ t.onclick = function(){ var ex = $('ex'+t.dataset.tx); if (!ex) return; ex.hidden = !ex.hidden; t.querySelector('i').textContent = ex.hidden ? 'Ver ▾' : 'Ocultar ▴'; }; });
+  $('sheet').querySelectorAll('.tema .ck').forEach(function(ck){ var b = ck.parentNode; ck.onclick = function(){
     var i = +b.dataset.t, arr = data.vistos[m.id] || (data.vistos[m.id] = []), k = arr.indexOf(i);
     if (k > -1) arr.splice(k,1); else arr.push(i);
     var on = k === -1; b.classList.toggle('on', on); b.querySelector('.ck').textContent = on ? '✓' : '';
