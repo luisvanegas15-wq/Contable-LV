@@ -170,7 +170,7 @@ var RES = {
   ['El IVA se causa en la venta de bienes, la prestación de servicios en Colombia, la importación y algunos juegos de suerte y azar (art. 420 del Estatuto Tributario). La tarifa general es 19 % y hay una diferencial del 5 %.',''],
   ['Los bienes excluidos no causan IVA y el IVA de sus compras no se puede descontar. Los exentos se gravan al 0 %: no cobran IVA pero sí permiten descontar el IVA de compras y pedir devolución.','Las exportaciones son exentas.'],
   ['Son responsables de IVA quienes venden bienes o servicios gravados, salvo las personas naturales que cumplen los requisitos de no responsables (entre ellos, ingresos menores a 3.500 UVT y un solo establecimiento). La periodicidad es bimestral o cuatrimestral.',''],
-  ['La retención en la fuente se aplica según el concepto y el tipo de tercero. Tarifas generales de referencia para declarantes: compras 2,5 %, servicios 4 %, arriendo de inmuebles 3,5 % y honorarios 10 % u 11 %. Cada concepto tiene una base mínima en UVT.','Compras desde 27 UVT y servicios desde 4 UVT, como bases generales de referencia.'],
+  ['La retención en la fuente se aplica según el concepto y el tipo de tercero. Tarifas generales de referencia para declarantes: compras 2,5 %, servicios 4 %, arriendo de inmuebles 3,5 % y honorarios 10 % u 11 %. Cada concepto tiene una base mínima en UVT.','Desde el 1 de julio de 2026 rigen otra vez las bases del Decreto 572 de 2025: compras desde 10 UVT y servicios desde 2 UVT. Las bases han cambiado varias veces: verifica la tabla vigente.'],
   ['El IVA se declara en el formulario 300 y las retenciones en el 350. Practica ambos en los simuladores de la pestaña DIAN.','']
  ],
  cin: [
