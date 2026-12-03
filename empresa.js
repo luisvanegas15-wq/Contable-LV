@@ -8,9 +8,9 @@ var CUENTAS = {
  '2370':'Retenciones y aportes de nómina', '2510':'Cesantías consolidadas', '2515':'Intereses sobre cesantías',
  '2520':'Prima de servicios', '2525':'Vacaciones consolidadas',
  '1520':'Maquinaria y equipo', '1705':'Gastos pagados por anticipado', '2105':'Obligaciones financieras (bancos)',
- '5115':'Impuestos (GMF)', '5130':'Seguros', '5305':'Gastos financieros',
+ '5115':'Impuestos (GMF, ICA y otros)', '5130':'Seguros', '5305':'Gastos financieros',
  '1405':'Materias primas', '1410':'Productos en proceso', '1430':'Productos terminados',
- '4120':'Industrias manufactureras (ventas)', '6120':'Costo de ventas: industria manufacturera',
+ '4120':'Industrias manufactureras (ventas)', '5315':'Gastos extraordinarios (multas y sanciones)', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -108,6 +108,29 @@ var EMPRESA = {
     {d:'Se causa y se paga en el mismo día la nómina administrativa de abril (Camilo y Laura), con los mismos valores de febrero. Las prestaciones quedan por pagar.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual al asiento del mes 2, pero el neto y la PILA salen de una vez del banco.'},
     {d:'Gasto de seguro de abril y depreciación del equipo de oficina de abril.', l:[['D','5130',200000],['D','5160',100000],['C','1705',200000],['C','1592',100000]], h:'Seguro: 200.000 contra gastos pagados por anticipado. Depreciación de oficina: 100.000 (la de la máquina ya fue a producción).'}
    ]}
+  ,
+  {id:'m5', n:'Mes 5 · Mayo 2026', t:'Declaraciones de IVA, sanciones e ICA', sem:'Semestres 4 a 8', nota:'Café Montaña es responsable de IVA cuatrimestral. En el mes 1 no se registró IVA (simplificación), por eso la declaración solo incluye febrero a abril.',
+   ops:[
+    {tipo:'form', d:'Prepara la declaración de IVA del cuatrimestre enero – abril (formulario 300). Ventas gravadas al 19 %: febrero $15.000.000 y marzo $10.000.000. Ventas al 5 %: abril $10.000.000. Compras gravadas al 19 %: febrero $8.000.000 y marzo $8.000.000.', h:'IVA generado = ventas × tarifa. IVA descontable = compras × 19 %. Saldo a pagar = IVA generado − IVA descontable.',
+     campos:[['Ventas gravadas al 19 %',25000000],['Ventas gravadas al 5 %',10000000],['IVA generado al 19 %',4750000],['IVA generado al 5 %',500000],['Total IVA generado',5250000],['Compras gravadas al 19 %',16000000],['IVA descontable',3040000],['Saldo a pagar',2210000]]},
+    {d:'Se paga la declaración de IVA del cuatrimestre por $2.210.000.', l:[['D','2408',2210000],['C','1110',2210000]], h:'Se cancela el IVA por pagar con el banco.'},
+    {tipo:'form', d:'¡Ojo! La retención de marzo ($542.000) debía declararse en abril y no se hizo. Calcula la sanción por extemporaneidad: 5 % por cada mes o fracción de retraso (1 mes), con mínimo de 10 UVT (UVT 2026: $52.374), aproximada al múltiplo de mil.', h:'5 % × 542.000 × 1 mes = 27.100. Como es menor que 10 UVT ($523.740), se paga la mínima, aproximada a $524.000.',
+     campos:[['Retención por declarar',542000],['Sanción al 5 % por 1 mes',27100],['Sanción mínima (10 UVT)',523740],['Sanción a pagar (aproximada)',524000]]},
+    {d:'Se presenta y paga la retención de marzo con la sanción de $524.000.', l:[['D','2365',542000],['D','5315',524000],['C','1110',1066000]], h:'Se cancela la retención por pagar y la sanción es un gasto extraordinario (no es deducible en renta).'},
+    {d:'Se declara a tiempo y se paga la retención de abril: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Esta vez a tiempo: sin sanción.'},
+    {tipo:'form', d:'El municipio cobra ICA bimestral. Calcula el ICA de marzo – abril: ingresos de $20.000.000 con tarifa de 9,66 por mil, más avisos y tableros del 15 % del ICA.', h:'ICA = 20.000.000 × 9,66 ÷ 1.000. Avisos y tableros = 15 % del ICA.',
+     campos:[['Ingresos del bimestre',20000000],['ICA (9,66 por mil)',193200],['Avisos y tableros (15 %)',28980],['Total a pagar',222180]]},
+    {d:'Se paga el ICA y avisos y tableros del bimestre: $222.180.', l:[['D','5115',222180],['C','1110',222180]], h:'El ICA es un gasto por impuestos.'},
+    {d:'Se le paga al tostador lo que se le debía de abril: $1.500.000.', l:[['D','2505',1500000],['C','1110',1500000]], h:'Se cancela la cuenta por pagar.'},
+    {d:'Se venden de contado las 100 bolsas de café que quedaban, a $25.000 más IVA del 5 %.', l:[['D','1110',2625000],['C','4120',2500000],['C','2408',125000]], h:'100 × 25.000 = 2.500.000 de ingreso y 125.000 de IVA.'},
+    {d:'Costo de las 100 bolsas vendidas (costo unitario $12.200).', l:[['D','6120',1220000],['C','1430',1220000]], h:'100 × 12.200.'},
+    {d:'Una empresa compra a crédito accesorios de café por $7.000.000 más IVA del 19 % ($1.330.000) y practica retención del 2,5 % ($175.000).', l:[['D','1305',8155000],['D','1355',175000],['C','4135',7000000],['C','2408',1330000]], h:'Igual que la venta a crédito del mes 3.'},
+    {d:'Los accesorios vendidos costaron $3.500.000.', l:[['D','6135',3500000],['C','1435',3500000]], h:'Costo de ventas de mercancía.'},
+    {d:'Se paga el arriendo de mayo: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
+    {d:'Se causa y se paga la nómina administrativa de mayo (mismos valores).', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en abril.'},
+    {d:'Gasto de seguro de mayo y depreciación del mes. En mayo no hubo producción, así que la depreciación de la máquina va al gasto.', l:[['D','5130',200000],['D','5160',200000],['C','1705',200000],['C','1592',200000]], h:'Seguro 200.000; depreciación de oficina 100.000 y de la máquina 100.000.'}
+   ]}
+
 
 
 
