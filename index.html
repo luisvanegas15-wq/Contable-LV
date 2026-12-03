@@ -122,6 +122,24 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 .letras button{width:30px;height:30px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
 .letras button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:14px}
+
+.paper{background:#fff;color:#14213D;border-radius:14px;border:1.5px solid #C9D6E8;overflow:hidden;margin-bottom:12px;box-shadow:0 4px 14px rgba(20,33,61,.08)}
+.paper .hd{background:#0B3B6F;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.paper .hd b{font-size:14px}.paper .hd span{font-size:10px;opacity:.85;text-align:right}
+.paper .st{background:#E8EEF7;color:#0B3B6F;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:6px 12px;border-top:1px solid #C9D6E8;border-bottom:1px solid #C9D6E8}
+.fl{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #E3EAF3;font-size:12.5px}
+.fl:last-child{border-bottom:none}
+.fl .rn{width:24px;height:24px;flex:none;border:1px solid #9FB3CF;border-radius:5px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#0B3B6F;background:#F4F7FB}
+.fl .lb{flex:1;min-width:0;line-height:1.35}
+.fl input,.fl select{width:138px;flex:none;padding:7px 8px;border-radius:8px;font-size:14px;text-align:right;border:1.5px solid #C9D6E8;background:#FFFDF0;color:#14213D}
+.fl select{text-align:left;width:150px;font-size:12.5px}
+.fl input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#0B3B6F}
+.fl .cv{width:138px;flex:none;text-align:right;font-weight:700;padding:7px 8px;border-radius:8px;background:#EEF2F7;font-size:14px}
+.fl.ok input,.fl.ok select{border-color:#16A34A;background:#F0FDF4}
+.fl.bad input,.fl.bad select{border-color:#DC2626;background:#FEF2F2}
+.fl .pista{display:block;color:#B45309;font-size:11.5px;margin-top:2px}
+[data-tema="oscuro"] .paper{filter:brightness(.92)}
+.caso{background:var(--soft);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.55;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -156,7 +174,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- INICIO -->
  <section id="v-inicio">
-  <div class="banner">Versión de prueba. Nuevo: guías DIAN de los 6 formularios principales. Pronto: empresa ficticia y ejercicios.</div>
+  <div class="banner">Versión de prueba. Nuevo: simuladores de formularios DIAN. Pronto: empresa ficticia y ejercicios.</div>
   <div class="card hero">
    <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
    <div class="grow">
@@ -204,7 +222,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
   <h2 class="sec">Guías DIAN</h2>
   <div class="card">
    <b id="guP" style="font-size:15px">0 de 6 guías leídas</b>
-   <div class="muted">Para qué sirve cada formulario, quién lo presenta, cómo se llena, un ejemplo y los errores más comunes.</div>
+   <div class="muted">Cada formulario con su guía, el formato lleno de ejemplo y un simulador para practicar.</div>
    <div class="bar" style="margin-top:10px"><i id="guBar" style="width:0"></i></div>
   </div>
   <div id="guLista"></div>
@@ -278,6 +296,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 <div class="toast" id="toast"></div>
 
 <script src="data.js"></script>
+<script src="sims.js"></script>
 <script>
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -290,6 +309,7 @@ var data;
 try { data = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { data = null; }
 if (!data) data = { nombre:'', uni:'', sem:1, tema:'claro', vistos:{}, estado:{}, nota:{}, fav:[], nit:'' };
 if (!data.guias) data.guias = [];
+if (!data.sim) data.sim = {};
 function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.classList.remove('show'); },1800); }
@@ -420,6 +440,7 @@ function abrirGuia(id){
   $('sheet').innerHTML =
     '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:#DC2626">Formulario '+esc(g.f)+'</span><h2 style="font-size:20px;margin-top:6px;line-height:1.25">'+esc(g.n)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
     '<p class="muted" style="margin:8px 0 12px;line-height:1.55">'+esc(g.para)+'</p>'+
+    (SIMS[g.id] ? '<button class="btn full" data-sim="'+g.id+'" style="margin-bottom:12px">🧪 Simulador: ver formulario lleno y practicar</button>' : '')+
     bloque('👤 Quién lo presenta','<p style="font-size:14px;line-height:1.55">'+esc(g.quien)+'</p>')+
     bloque('📅 Cuándo','<p style="font-size:14px;line-height:1.55">'+esc(g.cuando)+'</p>')+
     bloque('🧩 Cómo se llena, por secciones', g.sec.map(function(x){ return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b style="font-size:14px">'+esc(x[0])+'</b><p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:2px">'+esc(x[1])+'</p></div>'; }).join(''))+
@@ -429,6 +450,82 @@ function abrirGuia(id){
     '<button class="btn full" id="guOk">'+(ok ? '✓ Leída · marcar como no leída' : 'Marcar como leída')+'</button>';
   $('sheetBg').hidden = false; $('sheet').scrollTop = 0;
   $('guOk').onclick = function(){ var k = data.guias.indexOf(g.id); if (k > -1) data.guias.splice(k,1); else { data.guias.push(g.id); toast('¡Guía leída! 📘'); } guardar(); cerrarSheet(); pintar(); };
+}
+
+
+/* ---------- Simuladores ---------- */
+function pesos(n){ return '$' + Math.round(n).toLocaleString('es-CO'); }
+function numDe(v){ var t = String(v).replace(/[^0-9-]/g,''); return t === '' || t === '-' ? NaN : parseInt(t, 10); }
+var simId = null, simModo = 'ejemplo';
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-sim]'); if (b) abrirSim(b.dataset.sim, 'ejemplo'); });
+function abrirSim(id, modo){
+  simId = id; simModo = modo;
+  var S = SIMS[id], g = GUIAS.filter(function(x){ return x.id === id; })[0], prev = data.sim[id];
+  var h = '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:#0B3B6F">Simulador</span><h2 style="font-size:19px;margin-top:6px;line-height:1.25">'+esc(S.titulo)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
+    '<div class="seg" id="simSeg" style="margin:12px 0"><button data-m="ejemplo" class="'+(modo==='ejemplo'?'on':'')+'">👀 Ver lleno</button><button data-m="practica" class="'+(modo==='practica'?'on':'')+'">✍️ Practicar</button></div>'+
+    '<div class="caso"><b>Caso:</b> '+esc(S.caso)+'</div>'+
+    '<div class="paper"><div class="hd"><b>'+esc(g.n.split(' · ')[0])+'</b><span>Formato de práctica<br>Contable LV</span></div>';
+  S.sec.forEach(function(sec){
+    h += '<div class="st">'+esc(sec.t)+'</div>';
+    sec.c.forEach(function(c){
+      var ctl;
+      if (c.t === 'calc') ctl = '<span class="cv" id="sv'+c.r+'">$0</span>';
+      else if (c.t === 'sel') ctl = '<select id="sf'+c.r+'"><option value="">Elige…</option>'+c.op.map(function(o){ return '<option>'+esc(o)+'</option>'; }).join('')+'</select>';
+      else if (c.t === 'chk') ctl = '<input type="checkbox" id="sf'+c.r+'">';
+      else if (c.t === 'txt') ctl = '<input id="sf'+c.r+'" style="text-align:left">';
+      else ctl = '<input id="sf'+c.r+'" inputmode="numeric" placeholder="$0">';
+      h += '<div class="fl" id="fl'+c.r+'"><span class="rn">'+c.r+'</span><span class="lb">'+esc(c.l)+'<span class="pista" id="pi'+c.r+'" hidden></span></span>'+ctl+'</div>';
+    });
+  });
+  h += '</div>';
+  if (S.nota) h += '<p class="muted" style="font-size:12px;margin:-4px 4px 12px">'+esc(S.nota)+'</p>';
+  h += modo === 'practica'
+    ? '<div id="simRes" class="card" hidden></div><div class="row"><button class="btn sec grow" id="simLimpiar">Borrar</button><button class="btn grow" id="simRevisar">Revisar</button></div>'
+    : '<p class="muted" style="font-size:12.5px;margin:0 4px 12px">Así queda el formulario lleno con los datos del caso. Toca <b>Practicar</b> para llenarlo tú y que la app te corrija.</p>';
+  if (prev !== undefined) h += '<p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Tu mejor resultado: '+prev+'%</p>';
+  h += '<p class="muted" style="font-size:11px;text-align:center;margin-top:8px">La numeración de los renglones es de práctica. El formulario oficial de la DIAN tiene más casillas y cambia cada año.</p>';
+  $('sheet').innerHTML = h; $('sheetBg').hidden = false; $('sheet').scrollTop = 0;
+  $('simSeg').onclick = function(e){ var b = e.target.closest('[data-m]'); if (b) abrirSim(id, b.dataset.m); };
+  todos(S).forEach(function(c){
+    if (c.t === 'calc') return;
+    var el = $('sf'+c.r);
+    if (modo === 'ejemplo') {
+      if (c.t === 'chk') el.checked = c.v; else if (c.t === 'in') el.value = pesos(c.v); else el.value = c.v;
+      el.style.pointerEvents = 'none'; el.tabIndex = -1; if (c.t === 'in' || c.t === 'txt') el.readOnly = true;
+    } else {
+      el.addEventListener(c.t === 'in' || c.t === 'txt' ? 'input' : 'change', recalc);
+      if (c.t === 'in') el.addEventListener('blur', function(){ var n = numDe(el.value); el.value = isNaN(n) ? '' : pesos(n); });
+    }
+  });
+  if (modo === 'practica') { $('simRevisar').onclick = revisarSim; $('simLimpiar').onclick = function(){ abrirSim(id, 'practica'); }; }
+  recalc();
+}
+function todos(S){ var a = []; S.sec.forEach(function(sec){ a = a.concat(sec.c); }); return a; }
+function recalc(){
+  var S = SIMS[simId], x = {};
+  todos(S).forEach(function(c){ if (c.t === 'in') { var n = numDe($('sf'+c.r).value); x[c.r] = isNaN(n) ? 0 : n; } });
+  todos(S).forEach(function(c){ if (c.t === 'calc') { x[c.r] = c.f(x); $('sv'+c.r).textContent = pesos(x[c.r]); } });
+}
+function revisarSim(){
+  var S = SIMS[simId], bien = 0, total = 0;
+  todos(S).forEach(function(c){
+    if (c.t === 'calc') return;
+    total++;
+    var el = $('sf'+c.r), ok;
+    if (c.t === 'in') { var n = numDe(el.value); ok = !isNaN(n) && Math.abs(n - c.v) <= 1000; }
+    else if (c.t === 'chk') ok = el.checked === c.v;
+    else ok = sinTilde(el.value.trim()) === sinTilde(String(c.v));
+    if (ok) bien++;
+    $('fl'+c.r).classList.toggle('ok', ok); $('fl'+c.r).classList.toggle('bad', !ok);
+    var pi = $('pi'+c.r); pi.hidden = ok; pi.textContent = ok ? '' : '💡 ' + c.h;
+  });
+  var pct = Math.round(bien / total * 100);
+  if (data.sim[simId] === undefined || pct > data.sim[simId]) { data.sim[simId] = pct; guardar(); }
+  var r = $('simRes'); r.hidden = false;
+  r.innerHTML = '<h3>'+(pct === 100 ? '🎉 ¡Perfecto!' : pct >= 70 ? '👍 ¡Vas bien!' : '📘 Sigue practicando')+' <small>'+bien+' de '+total+' correctos</small></h3><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    (pct < 100 ? '<p class="muted" style="margin-top:8px;font-size:13px">Revisa los renglones en rojo: cada uno tiene una pista. Corrige y vuelve a tocar Revisar.</p>' : '<p class="muted" style="margin-top:8px;font-size:13px">Llenaste todo el formulario correctamente.</p>');
+  r.scrollIntoView({behavior:'smooth', block:'center'});
+  if (pct === 100) toast('¡Formulario correcto! 🎉');
 }
 
 /* ---------- Glosario ---------- */
@@ -505,10 +602,10 @@ $('bkExp').onclick = function(){
 $('bkImp').onclick = function(){ $('bkFile').click(); };
 $('bkFile').onchange = function(){
   var f = this.files[0]; if (!f) return; var r = new FileReader();
-  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[] }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
+  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{} }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
   r.readAsText(f); this.value = '';
 };
-$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
+$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
 $('instalar').onclick = function(){
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('sheet').innerHTML = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">Instalar Contable LV</h2><button class="x" data-cerrar>×</button></div><div class="card" style="margin-top:12px"><p style="font-size:14px;line-height:1.7">'+(ios ? '1. Abre esta página en <b>Safari</b>.<br>2. Toca el botón <b>Compartir</b> (cuadro con flecha).<br>3. Elige <b>«Agregar a inicio»</b>.' : '1. Abre esta página en <b>Chrome</b>.<br>2. Toca el menú <b>⋮</b> arriba a la derecha.<br>3. Elige <b>«Instalar app»</b> o «Agregar a pantalla principal».')+'</p></div><p class="muted">Después la abres desde el ícono, como cualquier app, y funciona sin internet.</p>';
