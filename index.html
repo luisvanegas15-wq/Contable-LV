@@ -163,6 +163,22 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 .rep td{padding:6px 3px;border-bottom:1px solid var(--line)}
 .rep td.v,.rep th.v{text-align:right;white-space:nowrap}
 .rep tr.t td{font-weight:700;background:var(--soft)}
+.inf{width:100%;border-collapse:collapse;font-size:12.5px}
+.inf td{padding:5px 3px;border-bottom:1px solid var(--line);vertical-align:middle}
+.inf td.h{font-weight:700;color:var(--acc);padding-top:12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+.inf tr.t td{font-weight:700}
+.inf input{width:112px;padding:7px 6px;font-size:13px;text-align:right;border-radius:9px}
+.inf tr.ok input{border-color:var(--ok);background:#F0FDF4}.inf tr.bad input{border-color:var(--bad);background:#FEF2F2}
+#printArea{display:none}
+@media print{
+ body>*:not(#printArea){display:none !important}
+ #printArea{display:block !important;font-family:Arial,sans-serif;color:#000;padding:10mm}
+ #printArea h1{font-size:18pt;margin:0 0 2mm}#printArea h2{font-size:13pt;margin:8mm 0 2mm;color:#0F766E}
+ #printArea table{width:100%;border-collapse:collapse;font-size:10pt}
+ #printArea td,#printArea th{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left}
+ #printArea .v{text-align:right}#printArea tr.t td{font-weight:700;background:#E6F4F1}
+ #printArea .pie{font-size:8pt;color:#555;margin-top:8mm}
+}
 </style>
 </head>
 <body>
@@ -327,6 +343,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
 <script src="data.js"></script>
 <script src="sims.js"></script>
@@ -346,6 +363,7 @@ if (!data) data = { nombre:'', uni:'', sem:1, tema:'claro', vistos:{}, estado:{}
 if (!data.guias) data.guias = [];
 if (!data.sim) data.sim = {};
 if (!data.emp) data.emp = {};
+if (!data.inf) data.inf = {};
 function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.classList.remove('show'); },1800); }
@@ -602,10 +620,11 @@ function abrirMes(mid, scrollAct){
     }
     h += '</div>';
   });
-  if (act === -1) h += '<div class="card" style="text-align:center"><div style="font-size:30px">🎉</div><b>¡Completaste el '+esc(m.n.split(' · ')[0].toLowerCase())+'!</b><p class="muted" style="font-size:13px;margin:6px 0 12px">Mira cómo quedaron los libros y los estados financieros de la empresa.</p><button class="btn full" id="verRep">📊 Ver libros y estados financieros</button></div>';
+  if (act === -1) h += '<div class="card" style="text-align:center"><div style="font-size:30px">🎉</div><b>¡Completaste el '+esc(m.n.split(' · ')[0].toLowerCase())+'!</b><p class="muted" style="font-size:13px;margin:6px 0 12px">Mira cómo quedaron los libros y los estados financieros de la empresa.</p><button class="btn full" id="hacerInf">✍️ Hacer los informes yo mismo</button><button class="btn sec full" id="verRep" style="margin-top:8px">📊 Ver los informes hechos por la app</button></div>';
   else if (hs.length) h += '<button class="btn sec full" id="verRep">📊 Ver cómo van los libros</button>';
   $('sheet').innerHTML = h; $('sheetBg').hidden = false;
   if ($('verRep')) $('verRep').onclick = function(){ abrirReportes(mid); };
+  if ($('hacerInf')) $('hacerInf').onclick = function(){ abrirInformes(mid); };
   if (act > -1) {
     var op = m.ops[act], box = $('op'+act);
     box.querySelectorAll('.lin input').forEach(function(inp){ inp.addEventListener('blur', function(){ var n = numDe(inp.value); inp.value = isNaN(n) ? '' : pesos(n); }); });
@@ -645,6 +664,121 @@ function abrirReportes(mid){
     '<p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Practica lo mismo en la plantilla de Excel «Libro diario» (Más → Plantillas).</p>';
   $('sheet').innerHTML = h; $('sheet').scrollTop = 0;
   $('repVolver').onclick = function(){ abrirMes(mid); };
+}
+
+
+/* ---------- Informes de la empresa ficticia ---------- */
+function movMes(mid){
+  var m = mesDe(mid), mov = {};
+  m.ops.forEach(function(op){ op.l.forEach(function(l){ var c = mov[l[1]] || (mov[l[1]] = {d:0,c:0}); if (l[0]==='D') c.d += l[2]; else c.c += l[2]; }); });
+  return mov;
+}
+function informes(mid){
+  var mov = movMes(mid), cods = Object.keys(mov).sort();
+  function sal(c){ return naturaleza(c)==='D' ? mov[c].d - mov[c].c : mov[c].c - mov[c].d; }
+  var bp = cods.map(function(c){ return {c:c, l:nomCta(c), d:Math.max(mov[c].d-mov[c].c,0), k:Math.max(mov[c].c-mov[c].d,0)}; });
+  function cl(f){ return cods.filter(f); }
+  var er = [], esf = [], ing = 0, cos = 0, gas = 0;
+  er.push({h:'Ingresos'}); cl(function(c){ return c[0]==='4'; }).forEach(function(c){ ing += sal(c); er.push({l:CUENTAS[c], v:sal(c)}); });
+  er.push({l:'Total ingresos', v:ing, t:1});
+  er.push({h:'Costo de ventas'}); cl(function(c){ return c[0]==='6'; }).forEach(function(c){ cos += sal(c); er.push({l:CUENTAS[c], v:sal(c)}); });
+  er.push({l:'Utilidad bruta', v:ing-cos, t:1});
+  er.push({h:'Gastos de administración y ventas'}); cl(function(c){ return c[0]==='5'; }).forEach(function(c){ gas += sal(c); er.push({l:CUENTAS[c], v:sal(c)}); });
+  er.push({l:'Total gastos', v:gas, t:1});
+  var util = ing - cos - gas; er.push({l:'Utilidad del ejercicio', v:util, t:1});
+  var ac = 0, anc = 0, pas = 0, pat = 0;
+  esf.push({h:'Activo corriente'}); cl(function(c){ return /^1[1-4]/.test(c); }).forEach(function(c){ ac += sal(c); esf.push({l:CUENTAS[c], v:sal(c)}); });
+  esf.push({l:'Total activo corriente', v:ac, t:1});
+  esf.push({h:'Activo no corriente'}); cl(function(c){ return /^1[5-9]/.test(c); }).forEach(function(c){ var v = sal(c); if (c==='1592') { anc -= v; esf.push({l:'(−) '+CUENTAS[c], v:v}); } else { anc += v; esf.push({l:CUENTAS[c], v:v}); } });
+  esf.push({l:'Total activo no corriente', v:anc, t:1});
+  esf.push({l:'TOTAL ACTIVO', v:ac+anc, t:1});
+  esf.push({h:'Pasivo'}); cl(function(c){ return c[0]==='2'; }).forEach(function(c){ pas += sal(c); esf.push({l:CUENTAS[c], v:sal(c)}); });
+  esf.push({l:'Total pasivo', v:pas, t:1});
+  esf.push({h:'Patrimonio'}); cl(function(c){ return c[0]==='3'; }).forEach(function(c){ pat += sal(c); esf.push({l:CUENTAS[c], v:sal(c)}); });
+  esf.push({l:'Utilidad del ejercicio', v:util}); esf.push({l:'Total patrimonio', v:pat+util, t:1});
+  esf.push({l:'TOTAL PASIVO + PATRIMONIO', v:pas+pat+util, t:1});
+  return {bp:bp, er:er, esf:esf};
+}
+var INF_TIT = {bp:'Balance de prueba', er:'Estado de resultados (P y G)', esf:'Estado de situación financiera'};
+function abrirInformes(mid, tipo){
+  tipo = tipo || 'bp';
+  var I = informes(mid), m = mesDe(mid), sc = (data.inf[mid] || {});
+  var h = '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:var(--acc)">Hazlo tú</span><h2 style="font-size:19px;margin-top:6px">Informes · '+esc(m.n)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
+    '<div class="tabs" id="infTabs" style="margin-top:10px">'+['bp','er','esf'].map(function(k){ return '<button class="tab'+(k===tipo?' on':'')+'" data-inf="'+k+'">'+(sc[k]===100?'✓ ':'')+INF_TIT[k]+'</button>'; }).join('')+'</div>'+
+    '<p class="muted" style="font-size:12.5px;margin-bottom:10px">Llena el informe con los saldos de '+esc(EMPRESA.nombre)+' y toca Revisar. Escribe los valores en positivo.</p><div class="card" style="padding:10px 12px"><table class="inf">';
+  if (tipo === 'bp') {
+    h += '<tr><td style="font-size:11px;color:var(--muted)">Cuenta</td><td style="font-size:11px;color:var(--muted);text-align:right">Deudor</td><td style="font-size:11px;color:var(--muted);text-align:right">Acreedor</td></tr>';
+    I.bp.forEach(function(r, i){ h += '<tr data-i="'+i+'"><td>'+esc(r.l)+'</td><td style="text-align:right"><input data-x="d" inputmode="numeric" placeholder="$0"></td><td style="text-align:right"><input data-x="k" inputmode="numeric" placeholder="$0"></td></tr>'; });
+    h += '<tr class="t" data-i="tot"><td>Totales</td><td style="text-align:right"><input data-x="d" inputmode="numeric" placeholder="$0"></td><td style="text-align:right"><input data-x="k" inputmode="numeric" placeholder="$0"></td></tr>';
+  } else {
+    I[tipo].forEach(function(r, i){ h += r.h ? '<tr><td class="h" colspan="2">'+esc(r.h)+'</td></tr>' : '<tr data-i="'+i+'"'+(r.t?' class="t"':'')+'><td>'+esc(r.l)+'</td><td style="text-align:right"><input data-x="v" inputmode="numeric" placeholder="$0"></td></tr>'; });
+  }
+  h += '</table></div><div id="infRes" class="card" hidden></div>'+
+    '<div class="row"><button class="btn sec sm" id="infVer">Ver respuesta</button><button class="btn grow" id="infOk">Revisar</button></div>'+
+    '<div class="card" style="margin-top:12px"><h3>⬇️ Descargar los informes del mes</h3><p class="muted" style="font-size:12.5px;margin-bottom:10px">Libro diario, balance de prueba, P y G y balance general de '+esc(EMPRESA.nombre)+', con tu nombre.</p><div class="row"><button class="btn sec grow sm" id="dlPdf">📄 PDF</button><button class="btn sec grow sm" id="dlXls">📊 Excel</button></div></div>'+
+    '<button class="btn sec full" id="infVolver" style="margin-top:4px">← Volver al mes</button>';
+  $('sheet').innerHTML = h; $('sheet').scrollTop = 0; $('sheetBg').hidden = false;
+  $('infTabs').onclick = function(e){ var b = e.target.closest('[data-inf]'); if (b) abrirInformes(mid, b.dataset.inf); };
+  $('infVolver').onclick = function(){ abrirMes(mid); };
+  $('dlPdf').onclick = function(){ descargarPdf(mid); };
+  $('dlXls').onclick = function(){ descargarExcel(mid); };
+  $('sheet').querySelectorAll('.inf input').forEach(function(inp){ inp.addEventListener('blur', function(){ var n = numDe(inp.value); inp.value = isNaN(n) ? '' : pesos(n); }); });
+  function esperado(tr, x){
+    var i = tr.dataset.i;
+    if (tipo === 'bp') { if (i === 'tot') { var t = 0; I.bp.forEach(function(r){ t += x==='d' ? r.d : r.k; }); return t; } return x==='d' ? I.bp[+i].d : I.bp[+i].k; }
+    return I[tipo][+i].v;
+  }
+  $('infVer').onclick = function(){ $('sheet').querySelectorAll('.inf tr[data-i]').forEach(function(tr){ tr.querySelectorAll('input').forEach(function(inp){ var v = esperado(tr, inp.dataset.x); inp.value = v ? pesos(v) : (tipo==='bp' ? '' : pesos(0)); }); }); toast('Esta es la respuesta. Toca Revisar.'); };
+  $('infOk').onclick = function(){
+    var bien = 0, tot = 0;
+    $('sheet').querySelectorAll('.inf tr[data-i]').forEach(function(tr){
+      var ok = true;
+      tr.querySelectorAll('input').forEach(function(inp){ var n = numDe(inp.value); if (isNaN(n)) n = 0; if (n !== esperado(tr, inp.dataset.x)) ok = false; });
+      tot++; if (ok) bien++; tr.classList.toggle('ok', ok); tr.classList.toggle('bad', !ok);
+    });
+    var pct = Math.round(bien / tot * 100), d = data.inf[mid] || (data.inf[mid] = {});
+    if (!(d[tipo] >= pct)) { d[tipo] = pct; guardar(); }
+    var r = $('infRes'); r.hidden = false;
+    r.innerHTML = '<h3>'+(pct===100?'🎉 ¡Informe correcto!':'📘 '+bien+' de '+tot+' renglones bien')+'</h3><div class="bar"><i style="width:'+pct+'%"></i></div>'+(pct<100?'<p class="muted" style="font-size:12.5px;margin-top:8px">Corrige los renglones en rojo. Recuerda: los saldos se toman del mayor y los totales se suman.</p>':'');
+    r.scrollIntoView({behavior:'smooth', block:'center'});
+    if (pct === 100) toast('¡Informe correcto! 🎉');
+  };
+}
+function filasHtml(rows){ return rows.map(function(r){ return r.h ? '<tr><td colspan="2"><b>'+esc(r.h)+'</b></td></tr>' : '<tr'+(r.t?' class="t"':'')+'><td>'+esc(r.l)+'</td><td class="v">'+pesos(r.v)+'</td></tr>'; }).join(''); }
+function descargarPdf(mid){
+  var I = informes(mid), m = mesDe(mid), td = 0, tk = 0;
+  var bp = I.bp.map(function(r){ td += r.d; tk += r.k; return '<tr><td>'+esc(r.l)+'</td><td class="v">'+(r.d?pesos(r.d):'')+'</td><td class="v">'+(r.k?pesos(r.k):'')+'</td></tr>'; }).join('');
+  var dia = m.ops.map(function(op, i){ return op.l.map(function(l, k){ return '<tr><td>'+(k===0?i+1:'')+'</td><td>'+(l[0]==='C'?'&nbsp;&nbsp;&nbsp;':'')+esc(nomCta(l[1]))+'</td><td class="v">'+(l[0]==='D'?pesos(l[2]):'')+'</td><td class="v">'+(l[0]==='C'?pesos(l[2]):'')+'</td></tr>'; }).join(''); }).join('');
+  $('printArea').innerHTML = '<h1>'+esc(EMPRESA.nombre)+'</h1><div>'+esc(m.n)+' · Elaborado por: '+esc(data.nombre || 'Estudiante')+(data.uni?' · '+esc(data.uni):'')+'</div>'+
+    '<h2>Estado de situación financiera</h2><table>'+filasHtml(I.esf)+'</table>'+
+    '<h2>Estado de resultados</h2><table>'+filasHtml(I.er)+'</table>'+
+    '<h2>Balance de prueba</h2><table><tr><th>Cuenta</th><th class="v">Deudor</th><th class="v">Acreedor</th></tr>'+bp+'<tr class="t"><td>Totales</td><td class="v">'+pesos(td)+'</td><td class="v">'+pesos(tk)+'</td></tr></table>'+
+    '<h2>Libro diario</h2><table><tr><th>Op.</th><th>Cuenta</th><th class="v">Débito</th><th class="v">Crédito</th></tr>'+dia+'</table>'+
+    '<div class="pie">Práctica académica con una empresa ficticia · Contable LV · LV Studio</div>';
+  toast('Elige «Guardar como PDF» en la ventana de impresión');
+  setTimeout(function(){ window.print(); }, 300);
+}
+function cargarXlsx(cb){
+  if (window.XLSX) return cb();
+  var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  sc.onload = cb; sc.onerror = function(){ toast('Necesitas internet para descargar en Excel'); };
+  document.head.appendChild(sc);
+}
+function descargarExcel(mid){
+  cargarXlsx(function(){
+    var I = informes(mid), m = mesDe(mid), wb = XLSX.utils.book_new();
+    function hoja(nombre, filas, anchos){ var ws = XLSX.utils.aoa_to_sheet(filas); ws['!cols'] = anchos.map(function(w){ return {wch:w}; }); XLSX.utils.book_append_sheet(wb, ws, nombre); }
+    var cab = [[EMPRESA.nombre], [m.n + ' · Elaborado por: ' + (data.nombre || 'Estudiante')], []];
+    function filas(rows){ return rows.map(function(r){ return r.h ? [r.h.toUpperCase()] : [r.l, r.v]; }); }
+    hoja('Balance general', cab.concat([['Concepto','Valor']]).concat(filas(I.esf)), [36,16]);
+    hoja('Estado de resultados', cab.concat([['Concepto','Valor']]).concat(filas(I.er)), [36,16]);
+    var td = 0, tk = 0, bp = I.bp.map(function(r){ td += r.d; tk += r.k; return [r.c, CUENTAS[r.c], r.d, r.k]; });
+    hoja('Balance de prueba', cab.concat([['Código','Cuenta','Deudor','Acreedor']]).concat(bp).concat([['','Totales',td,tk]]), [9,36,16,16]);
+    var dia = []; m.ops.forEach(function(op, i){ op.l.forEach(function(l){ dia.push([i+1, op.d, l[1], CUENTAS[l[1]], l[0]==='D'?l[2]:0, l[0]==='C'?l[2]:0]); }); });
+    hoja('Libro diario', cab.concat([['Op.','Descripción','Código','Cuenta','Débito','Crédito']]).concat(dia), [5,50,9,32,14,14]);
+    XLSX.writeFile(wb, 'Cafe_Montana_' + m.id + '_informes.xlsx');
+    toast('Excel descargado ✓');
+  });
 }
 
 /* ---------- Glosario ---------- */
@@ -721,10 +855,10 @@ $('bkExp').onclick = function(){
 $('bkImp').onclick = function(){ $('bkFile').click(); };
 $('bkFile').onchange = function(){
   var f = this.files[0]; if (!f) return; var r = new FileReader();
-  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, emp:{} }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
+  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, emp:{}, inf:{} }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
   r.readAsText(f); this.value = '';
 };
-$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, emp:{}, nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
+$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, emp:{}, inf:{}, nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
 $('instalar').onclick = function(){
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('sheet').innerHTML = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">Instalar Contable LV</h2><button class="x" data-cerrar>×</button></div><div class="card" style="margin-top:12px"><p style="font-size:14px;line-height:1.7">'+(ios ? '1. Abre esta página en <b>Safari</b>.<br>2. Toca el botón <b>Compartir</b> (cuadro con flecha).<br>3. Elige <b>«Agregar a inicio»</b>.' : '1. Abre esta página en <b>Chrome</b>.<br>2. Toca el menú <b>⋮</b> arriba a la derecha.<br>3. Elige <b>«Instalar app»</b> o «Agregar a pantalla principal».')+'</p></div><p class="muted">Después la abres desde el ícono, como cualquier app, y funciona sin internet.</p>';
