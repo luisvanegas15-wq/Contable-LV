@@ -1,5 +1,5 @@
 // Contable LV · LV Studio — funciona sin internet
-const CACHE = 'contablelv-v1';
+const CACHE = 'contablelv-v2';
 const ARCHIVOS = ['./', './manifest.json', './data.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 // Safari no acepta respuestas "redirigidas" desde el service worker: las limpiamos

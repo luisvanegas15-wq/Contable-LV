@@ -100,7 +100,7 @@ h2.sec{font-size:21px;margin:2px 0 12px}
 .tbl td:first-child{font-weight:600}
 nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
 nav.bot .in{display:flex;max-width:520px;width:100%}
-nav.bot button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;border-radius:12px}
+nav.bot button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);padding:6px 0;border-radius:12px}
 nav.bot button i{font-style:normal;font-size:20px;line-height:1}
 nav.bot button.on{color:var(--acc);background:var(--soft)}
 .sheet-bg{position:fixed;inset:0;background:rgba(5,20,19,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -156,7 +156,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- INICIO -->
  <section id="v-inicio">
-  <div class="banner">Versión de prueba · fase 1. Pronto llegan las guías DIAN, la empresa ficticia y los ejercicios.</div>
+  <div class="banner">Versión de prueba. Nuevo: guías DIAN de los 6 formularios principales. Pronto: empresa ficticia y ejercicios.</div>
   <div class="card hero">
    <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
    <div class="grow">
@@ -196,6 +196,19 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
   <div class="tabs" id="semTabs"></div>
   <input id="matBus" placeholder="Buscar materia o tema" style="margin-bottom:10px">
   <div id="matLista"></div>
+ </section>
+
+
+ <!-- GUÍAS DIAN -->
+ <section id="v-guias" hidden>
+  <h2 class="sec">Guías DIAN</h2>
+  <div class="card">
+   <b id="guP" style="font-size:15px">0 de 6 guías leídas</b>
+   <div class="muted">Para qué sirve cada formulario, quién lo presenta, cómo se llena, un ejemplo y los errores más comunes.</div>
+   <div class="bar" style="margin-top:10px"><i id="guBar" style="width:0"></i></div>
+  </div>
+  <div id="guLista"></div>
+  <p class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">Las casillas cambian cada año: verifica siempre con el formulario oficial en dian.gov.co.</p>
  </section>
 
  <!-- GLOSARIO -->
@@ -255,6 +268,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 <nav class="bot"><div class="in">
  <button data-ir="inicio" class="on"><i>🏠</i>Inicio</button>
  <button data-ir="carrera"><i>🎓</i>Carrera</button>
+ <button data-ir="guias"><i>🧾</i>DIAN</button>
  <button data-ir="glosario"><i>📖</i>Glosario</button>
  <button data-ir="calendario"><i>📅</i>Calendario</button>
  <button data-ir="mas"><i>☰</i>Más</button>
@@ -275,6 +289,7 @@ var MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','s
 var data;
 try { data = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { data = null; }
 if (!data) data = { nombre:'', uni:'', sem:1, tema:'claro', vistos:{}, estado:{}, nota:{}, fav:[], nit:'' };
+if (!data.guias) data.guias = [];
 function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.classList.remove('show'); },1800); }
@@ -289,7 +304,7 @@ function pctMat(m){ return Math.round(vistos(m) / m.t.length * 100); }
 var vista = 'inicio';
 function ir(v){
   vista = v;
-  ['inicio','carrera','glosario','calendario','mas'].forEach(function(x){ $('v-'+x).hidden = x !== v; });
+  ['inicio','carrera','guias','glosario','calendario','mas'].forEach(function(x){ $('v-'+x).hidden = x !== v; });
   document.querySelectorAll('nav.bot button').forEach(function(b){ b.classList.toggle('on', b.dataset.ir === v); });
   pintar(); window.scrollTo(0,0);
 }
@@ -300,6 +315,7 @@ function pintar(){
   $('chipSem').textContent = 'Semestre ' + data.sem;
   if (vista === 'inicio') pintarInicio();
   if (vista === 'carrera') pintarCarrera();
+  if (vista === 'guias') pintarGuias();
   if (vista === 'glosario') pintarGlosario();
   if (vista === 'calendario') pintarCalendario();
   if (vista === 'mas') pintarMas();
@@ -386,6 +402,35 @@ function abrirMateria(id){
 function cerrarSheet(){ $('sheetBg').hidden = true; }
 $('sheetBg').addEventListener('click', function(e){ if (e.target === this || e.target.closest('[data-cerrar]')) cerrarSheet(); });
 
+
+/* ---------- Guías DIAN ---------- */
+function pintarGuias(){
+  var n = data.guias.length;
+  $('guP').textContent = n + ' de ' + GUIAS.length + ' guías leídas';
+  $('guBar').style.width = Math.round(n / GUIAS.length * 100) + '%';
+  $('guLista').innerHTML = GUIAS.map(function(g){
+    var ok = data.guias.indexOf(g.id) > -1;
+    return '<button class="mat" data-guia="'+g.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+g.ico+'</span><span class="grow"><b>'+esc(g.n)+'</b><span class="muted" style="font-size:12px">'+esc({rut:'Antes de iniciar actividades',210:'Anual · agosto a octubre',110:'Anual · mayo y junio',300:'Bimestral o cuatrimestral',350:'Mensual',220:'Anual · hasta marzo'}[g.id])+'</span></span><span class="est '+(ok?'a':'p')+'">'+(ok?'Leída':'Nueva')+'</span></button>';
+  }).join('');
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-guia]'); if (b) abrirGuia(b.dataset.guia); });
+function abrirGuia(id){
+  var g = GUIAS.filter(function(x){ return x.id === id; })[0], ok = data.guias.indexOf(g.id) > -1;
+  function bloque(t, h){ return '<div class="card"><h3>'+t+'</h3>'+h+'</div>'; }
+  $('sheet').innerHTML =
+    '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:#DC2626">Formulario '+esc(g.f)+'</span><h2 style="font-size:20px;margin-top:6px;line-height:1.25">'+esc(g.n)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
+    '<p class="muted" style="margin:8px 0 12px;line-height:1.55">'+esc(g.para)+'</p>'+
+    bloque('👤 Quién lo presenta','<p style="font-size:14px;line-height:1.55">'+esc(g.quien)+'</p>')+
+    bloque('📅 Cuándo','<p style="font-size:14px;line-height:1.55">'+esc(g.cuando)+'</p>')+
+    bloque('🧩 Cómo se llena, por secciones', g.sec.map(function(x){ return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b style="font-size:14px">'+esc(x[0])+'</b><p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:2px">'+esc(x[1])+'</p></div>'; }).join(''))+
+    bloque('✏️ '+esc(g.ej.t), '<table class="tbl">'+g.ej.f.map(function(r){ return '<tr><td style="font-weight:500">'+esc(r[0])+'</td><td style="text-align:right;white-space:nowrap"><b>'+esc(r[1])+'</b></td></tr>'; }).join('')+'</table><p class="muted" style="font-size:12px;margin-top:8px;line-height:1.5">'+esc(g.ej.n)+'</p>')+
+    bloque('⚠️ Errores comunes','<ul style="padding-left:18px;font-size:13.5px;line-height:1.6">'+g.err.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>')+
+    '<p class="muted" style="font-size:12px;margin:0 4px 12px">Norma: '+esc(g.norma)+'.</p>'+
+    '<button class="btn full" id="guOk">'+(ok ? '✓ Leída · marcar como no leída' : 'Marcar como leída')+'</button>';
+  $('sheetBg').hidden = false; $('sheet').scrollTop = 0;
+  $('guOk').onclick = function(){ var k = data.guias.indexOf(g.id); if (k > -1) data.guias.splice(k,1); else { data.guias.push(g.id); toast('¡Guía leída! 📘'); } guardar(); cerrarSheet(); pintar(); };
+}
+
 /* ---------- Glosario ---------- */
 var gArea = 'todo', gLetra = '';
 var GL = GLOSARIO.slice().sort(function(a,b){ return a[0].localeCompare(b[0],'es'); });
@@ -460,10 +505,10 @@ $('bkExp').onclick = function(){
 $('bkImp').onclick = function(){ $('bkFile').click(); };
 $('bkFile').onchange = function(){
   var f = this.files[0]; if (!f) return; var r = new FileReader();
-  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[] }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
+  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[] }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
   r.readAsText(f); this.value = '';
 };
-$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
+$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
 $('instalar').onclick = function(){
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('sheet').innerHTML = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">Instalar Contable LV</h2><button class="x" data-cerrar>×</button></div><div class="card" style="margin-top:12px"><p style="font-size:14px;line-height:1.7">'+(ios ? '1. Abre esta página en <b>Safari</b>.<br>2. Toca el botón <b>Compartir</b> (cuadro con flecha).<br>3. Elige <b>«Agregar a inicio»</b>.' : '1. Abre esta página en <b>Chrome</b>.<br>2. Toca el menú <b>⋮</b> arriba a la derecha.<br>3. Elige <b>«Instalar app»</b> o «Agregar a pantalla principal».')+'</p></div><p class="muted">Después la abres desde el ícono, como cualquier app, y funciona sin internet.</p>';

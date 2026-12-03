@@ -382,3 +382,97 @@ var VALORES = [
  ['Tarifa general de IVA','19 %','Estatuto Tributario, art. 468'],
  ['Sanción mínima 2026','$524.000','10 UVT, redondeado']
 ];
+
+// Guías DIAN (nivel de secciones; verificar siempre contra el formulario oficial del año)
+var GUIAS = [
+ {id:'rut', f:'RUT', n:'RUT · Registro Único Tributario', ico:'🪪',
+  para:'Inscribirse ante la DIAN y mostrar qué impuestos y deberes tiene una persona o empresa. Sin RUT no se puede facturar, declarar ni recibir pagos de muchas empresas.',
+  quien:'Personas naturales que declaran renta, comerciantes, profesionales independientes, empresas, responsables de IVA y agentes de retención.',
+  cuando:'Antes de iniciar actividades. Se actualiza cada vez que cambian los datos (dirección, actividad, responsabilidades).',
+  sec:[
+   ['1. Identificación','Tipo de contribuyente (persona natural o jurídica), documento, nombres o razón social y NIT con dígito de verificación.'],
+   ['2. Ubicación','Dirección, municipio, correo electrónico y teléfono. El correo es donde llegan las notificaciones de la DIAN: debe estar activo.'],
+   ['3. Clasificación','Actividad económica principal y secundarias según el código CIIU, y la fecha de inicio de cada una.'],
+   ['4. Responsabilidades','Códigos de lo que debe cumplir. Los más comunes: 05 renta régimen ordinario, 07 retención en la fuente a título de renta, 14 informante de exógena, 42 obligado a llevar contabilidad, 47 Régimen Simple, 48 responsable de IVA, 49 no responsable de IVA, 52 facturador electrónico.'],
+   ['5. Representación y firma','Representante legal, revisor fiscal y contador cuando aplica. Al final se firma de forma electrónica.']
+  ],
+  ej:{t:'Ejemplo: diseñadora gráfica independiente',f:[['Actividad CIIU','7410 · Actividades especializadas de diseño'],['Responsabilidades','05 renta · 49 no responsable de IVA · 52 facturador electrónico (si debe facturar)'],['Trámite','En línea en dian.gov.co con su cédula; la DIAN asigna el NIT']],n:'Las responsabilidades dependen de cada caso; el estudiante debe revisar los requisitos de ingresos y actividad.'},
+  err:['Dejar un correo que ya no se usa: las notificaciones se dan por enviadas aunque no se lean.','Inscribirse como responsable de IVA sin serlo, o al revés.','No actualizar el RUT al cambiar de actividad o de dirección.','Confundir el NIT con la cédula: el NIT lleva dígito de verificación.'],
+  norma:'Estatuto Tributario, arts. 555-2 y 658-3'},
+ {id:'210', f:'210', n:'Formulario 210 · Renta personas naturales', ico:'🧾',
+  para:'Declarar el impuesto de renta y complementarios de las personas naturales residentes en Colombia.',
+  quien:'Personas naturales residentes que superan alguno de los topes del año: patrimonio bruto mayor a 4.500 UVT; ingresos brutos, compras y consumos, consumos con tarjeta de crédito o consignaciones iguales o mayores a 1.400 UVT; o que sean responsables de IVA.',
+  cuando:'Una vez al año, entre agosto y octubre, según los dos últimos dígitos del NIT.',
+  sec:[
+   ['1. Datos del declarante','NIT, nombres y actividad económica, tal como están en el RUT.'],
+   ['2. Patrimonio','Patrimonio bruto (todos los bienes y derechos al 31 de diciembre), deudas y patrimonio líquido (bruto menos deudas).'],
+   ['3. Cédula general','Se separan rentas de trabajo, de capital y no laborales. A los ingresos se restan los ingresos no constitutivos de renta (como los aportes obligatorios a salud y pensión). Luego se restan rentas exentas y deducciones, que en conjunto no pueden superar el 40 % ni 1.340 UVT al año.'],
+   ['4. Cédula de pensiones','Pensiones recibidas; tienen su propia renta exenta con límite mensual.'],
+   ['5. Cédula de dividendos','Dividendos y participaciones recibidos de sociedades.'],
+   ['6. Ganancias ocasionales','Herencias, premios, loterías o venta de activos poseídos dos años o más. Se liquidan aparte.'],
+   ['7. Liquidación privada','Impuesto de cada cédula según la tabla del artículo 241, descuentos, anticipo, retenciones que le practicaron y resultado: saldo a pagar o saldo a favor.']
+  ],
+  ej:{t:'Ejemplo simplificado: empleada, año gravable 2025 (UVT $49.799)',f:[['Ingresos laborales del año','$90.000.000'],['Menos aportes obligatorios a salud y pensión (no constitutivos)','−$7.200.000'],['Renta líquida','$82.800.000'],['Menos renta exenta del 25 % (art. 206, num. 10)','−$20.700.000'],['Renta líquida gravable','$62.100.000 ≈ 1.247 UVT'],['Impuesto: (1.247 − 1.090) × 19 % = 29,8 UVT','≈ $1.486.000'],['Menos retenciones que le hizo la empresa','según el certificado 220']],n:'Ejemplo con fines de estudio: no incluye dependientes, intereses de vivienda ni otras deducciones. Verifica topes y tabla con el formulario oficial del año.'},
+  err:['Declarar con información que no coincide con la exógena que reportaron bancos y empresas.','Olvidar incluir cuentas bancarias o bienes en el patrimonio.','Superar el límite del 40 % y 1.340 UVT en rentas exentas y deducciones.','Presentar después del plazo: genera sanción por extemporaneidad.'],
+  norma:'Estatuto Tributario, arts. 330 a 343, 206 y 241; Ley 2277 de 2022'},
+ {id:'110', f:'110', n:'Formulario 110 · Renta personas jurídicas', ico:'🏢',
+  para:'Declarar el impuesto de renta de las sociedades y de las personas naturales no residentes obligadas.',
+  quien:'Sociedades comerciales (SAS, Ltda., S. A.), entidades del régimen tributario especial y otros contribuyentes declarantes que no son personas naturales residentes.',
+  cuando:'Anual. Las personas jurídicas declaran en mayo y pagan en dos cuotas (mayo y junio); los grandes contribuyentes pagan en tres cuotas.',
+  sec:[
+   ['1. Datos del declarante','NIT, razón social y actividad económica.'],
+   ['2. Patrimonio','Activos (efectivo, inversiones, cuentas por cobrar, inventarios, propiedad planta y equipo, intangibles, otros), pasivos y patrimonio líquido, con valores fiscales.'],
+   ['3. Ingresos','Ingresos brutos de actividades ordinarias, financieros y otros; se restan devoluciones y los no constitutivos de renta.'],
+   ['4. Costos y deducciones','Costos de venta, gastos de administración, ventas y financieros que cumplen los requisitos fiscales.'],
+   ['5. Renta','Renta líquida ordinaria o pérdida, compensaciones, renta presuntiva cuando aplica y renta líquida gravable.'],
+   ['6. Ganancias ocasionales','Ingresos y costos de ganancias ocasionales y su ganancia gravable.'],
+   ['7. Liquidación privada','Impuesto con la tarifa general del 35 %, ajuste por tasa mínima de tributación (15 %), descuentos, anticipo del año siguiente, retenciones y saldo a pagar o a favor.']
+  ],
+  ej:{t:'Ejemplo simplificado: una SAS',f:[['Ingresos netos','$1.000.000.000'],['Costos y deducciones procedentes','−$800.000.000'],['Renta líquida gravable','$200.000.000'],['Impuesto (35 %)','$70.000.000'],['Menos retenciones y autorretenciones','−$25.000.000'],['Menos anticipo del año anterior','−$10.000.000'],['Saldo a pagar (antes del nuevo anticipo)','$35.000.000']],n:'La conciliación entre la contabilidad y la declaración se reporta en el formato 2516.'},
+  err:['Tomar valores contables sin hacer la conciliación fiscal.','Deducir gastos sin factura electrónica o documento soporte.','No calcular el ajuste por tasa mínima de tributación.','Olvidar liquidar el anticipo del año siguiente.'],
+  norma:'Estatuto Tributario, arts. 240, 240 par. 6 y 772-1; Ley 2277 de 2022'},
+ {id:'300', f:'300', n:'Formulario 300 · IVA', ico:'🛒',
+  para:'Declarar el impuesto sobre las ventas: el IVA que se cobró en las ventas menos el IVA que se puede descontar de las compras.',
+  quien:'Responsables de IVA (responsabilidad 48 en el RUT).',
+  cuando:'Bimestral para grandes contribuyentes y quienes tuvieron ingresos brutos de 92.000 UVT o más el año anterior; cuatrimestral para los demás. Solo se presenta en los periodos con operaciones.',
+  sec:[
+   ['1. Datos del declarante','NIT, razón social y periodo que se declara.'],
+   ['2. Ingresos brutos','Operaciones gravadas por tarifa, exentas, excluidas y no gravadas, y devoluciones en ventas.'],
+   ['3. Compras','Compras e importaciones gravadas, exentas y excluidas, y devoluciones en compras.'],
+   ['4. IVA generado','IVA cobrado en ventas según la tarifa (19 % general o 5 %).'],
+   ['5. IVA descontable','IVA pagado en compras y servicios relacionados con operaciones gravadas, menos el IVA de devoluciones.'],
+   ['6. Liquidación','IVA generado menos IVA descontable, menos retenciones de IVA que le practicaron. El resultado es saldo a pagar o saldo a favor.']
+  ],
+  ej:{t:'Ejemplo: tienda responsable de IVA, un periodo',f:[['Ventas gravadas al 19 %','$20.000.000'],['IVA generado','$3.800.000'],['Compras gravadas al 19 %','$12.000.000'],['IVA descontable','−$2.280.000'],['Reteiva que le practicaron los clientes','−$300.000'],['Saldo a pagar','$1.220.000']],n:'Solo es descontable el IVA de compras relacionadas con operaciones gravadas y soportadas en factura electrónica.'},
+  err:['Descontar IVA de compras no relacionadas con la actividad.','Confundir bienes exentos con excluidos.','Olvidar restar la reteiva que le practicaron.','Presentar la declaración en el periodo equivocado (bimestral o cuatrimestral).'],
+  norma:'Estatuto Tributario, arts. 420, 468, 485 y 600'},
+ {id:'350', f:'350', n:'Formulario 350 · Retención en la fuente', ico:'✂️',
+  para:'Declarar y pagar cada mes las retenciones que la empresa practicó a sus proveedores, empleados y otros terceros, y sus autorretenciones.',
+  quien:'Agentes de retención: personas jurídicas, personas naturales que cumplen ciertos requisitos y otras entidades.',
+  cuando:'Mensual. Se presenta solo en los meses en que hubo retenciones.',
+  sec:[
+   ['1. Datos del agente','NIT, razón social y mes que se declara.'],
+   ['2. Retenciones a título de renta','Base y valor retenido por concepto: salarios, honorarios, comisiones, servicios, arrendamientos, compras, rendimientos financieros y otros.'],
+   ['3. Autorretenciones','Retenciones que la empresa se practica sobre sus propios ingresos.'],
+   ['4. Retenciones de IVA','Reteiva practicada a responsables de IVA.'],
+   ['5. Total y pago','Total de retenciones, sanciones si las hay y total a pagar.']
+  ],
+  ej:{t:'Ejemplo: retenciones de un mes',f:[['Compras $10.000.000 × 2,5 %','$250.000'],['Servicios $3.000.000 × 4 %','$120.000'],['Arriendo de local $4.000.000 × 3,5 %','$140.000'],['Total retenciones a declarar','$510.000']],n:'Tarifas generales para declarantes, solo como ejemplo. Cada concepto tiene base mínima en UVT y tarifa propia: verifica la tabla vigente.'},
+  err:['Presentar la declaración sin pagarla: la declaración de retención sin pago total no produce efecto.','Practicar retención por debajo de la base mínima o no practicarla cuando corresponde.','Usar una tarifa que no corresponde al concepto o al tipo de tercero.','No expedir los certificados de retención.'],
+  norma:'Estatuto Tributario, arts. 368, 375, 376 y 580-1'},
+ {id:'220', f:'220', n:'Formulario 220 · Certificado de ingresos y retenciones', ico:'📄',
+  para:'Certificar al trabajador cuánto recibió en el año por su trabajo o pensión y cuánto le retuvieron. Lo usa para saber si declara y para llenar el formulario 210.',
+  quien:'Lo expide el empleador o pagador a cada trabajador o pensionado.',
+  cuando:'Una vez al año, dentro del plazo que fija el Gobierno (normalmente hasta finales de marzo).',
+  sec:[
+   ['1. Datos del empleador','NIT y razón social del retenedor.'],
+   ['2. Datos del trabajador','Documento, nombres y periodo certificado.'],
+   ['3. Pagos','Salarios, honorarios, prestaciones sociales, viáticos, cesantías e intereses, pensiones y otros pagos.'],
+   ['4. Aportes','Aportes obligatorios a salud y pensión, aportes voluntarios y a cuentas AFC.'],
+   ['5. Retención','Valor total retenido en el año.'],
+   ['6. Dependientes y otros datos','Información de dependientes que el trabajador reportó.']
+  ],
+  ej:{t:'Ejemplo: lo que encuentra la empleada del ejemplo del 210',f:[['Pagos laborales del año','$90.000.000'],['Aportes obligatorios a salud y pensión','$7.200.000'],['Retención en la fuente practicada','$1.300.000']],n:'Con estos datos completa la cédula general del formulario 210 y resta la retención en la liquidación privada.'},
+  err:['No entregar el certificado o entregarlo con errores.','Que el certificado no coincida con lo reportado en exógena y nómina electrónica.','Olvidar incluir cesantías o pagos no salariales.'],
+  norma:'Estatuto Tributario, arts. 378 y 379'}
+];
