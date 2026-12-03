@@ -7,6 +7,8 @@ var CUENTAS = {
  '1355':'Anticipo de impuestos (retenciones a favor)', '2365':'Retención en la fuente por pagar',
  '2370':'Retenciones y aportes de nómina', '2510':'Cesantías consolidadas', '2515':'Intereses sobre cesantías',
  '2520':'Prima de servicios', '2525':'Vacaciones consolidadas',
+ '1520':'Maquinaria y equipo', '1705':'Gastos pagados por anticipado', '2105':'Obligaciones financieras (bancos)',
+ '5115':'Impuestos (GMF)', '5130':'Seguros', '5305':'Gastos financieros',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -68,6 +70,25 @@ var EMPRESA = {
     {d:'Se paga la planilla PILA: deducciones de los trabajadores más aportes del empleador.', l:[['D','2370',NT.ded+NT.aportes],['C','1110',NT.ded+NT.aportes]], h:'Se cancela la cuenta 2370 con el banco.'},
     {d:'Se registra la depreciación de febrero del equipo de oficina.', l:[['D','5160',100000],['C','1592',100000]], h:'Igual que en enero: $100.000.'}
    ]}
+  ,
+  {id:'m3', n:'Mes 3 · Marzo 2026', t:'Bancos, préstamos y ajustes', sem:'Semestres 2 a 4', nota:'Repasa los asientos de nómina del mes 2: la nómina de marzo tiene los mismos valores.',
+   ops:[
+    {d:'Se presenta y se paga la declaración de retención en la fuente de febrero (formulario 350) por $242.000.', l:[['D','2365',242000],['C','1110',242000]], h:'Se cancela la retención por pagar con el banco. Recuerda: si no se paga, la declaración no produce efecto.'},
+    {d:'El banco le presta a la empresa $20.000.000, que consigna en su cuenta.', l:[['D','1110',20000000],['C','2105',20000000]], h:'Entra dinero al banco y nace una obligación financiera.'},
+    {d:'Se compra a una empresa una máquina de café por $12.000.000. Se le practica retención por compras del 2,5 % ($300.000) y se le transfiere el resto.', l:[['D','1520',12000000],['C','2365',300000],['C','1110',11700000]], h:'La máquina es propiedad, planta y equipo. Al crédito, la retención por pagar y lo que sale del banco.'},
+    {d:'Se paga una póliza de seguro por todo el año (marzo de 2026 a febrero de 2027): $2.400.000 desde el banco.', l:[['D','1705',2400000],['C','1110',2400000]], h:'Es un gasto pagado por anticipado: un activo que se irá llevando al gasto mes a mes.'},
+    {d:'Se reconoce el gasto de seguro de marzo: la doceava parte de la póliza.', l:[['D','5130',200000],['C','1705',200000]], h:'2.400.000 ÷ 12 = $200.000 de gasto del mes; disminuye el gasto pagado por anticipado.'},
+    {d:'Se vende a crédito mercancía por $10.000.000 más IVA ($1.900.000). El cliente practica retención del 2,5 % ($250.000) y queda debiendo el resto.', l:[['D','1305',11650000],['D','1355',250000],['C','4135',10000000],['C','2408',1900000]], h:'La cuenta por cobrar es 11.900.000 − 250.000. La retención que te practicaron es un anticipo de impuestos.'},
+    {d:'La mercancía vendida a crédito costó $6.000.000.', l:[['D','6135',6000000],['C','1435',6000000]], h:'Costo de ventas contra inventario.'},
+    {d:'Se compra mercancía a crédito por $8.000.000 más IVA ($1.520.000), con retención del 2,5 % ($200.000).', l:[['D','1435',8000000],['D','2408',1520000],['C','2365',200000],['C','2205',9320000]], h:'Igual que la compra del mes 2.'},
+    {d:'Se paga el arriendo de marzo: $1.200.000 con retención del 3,5 % ($42.000).', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que en febrero.'},
+    {d:'Se causa la nómina de marzo (mismos valores de febrero).', l:[['D','5105',NT.gasto],['C','2505',NT.neto],['C','2370',NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Copia la estructura del asiento de nómina del mes 2.'},
+    {d:'Se paga la nómina neta y la planilla PILA de marzo desde el banco.', l:[['D','2505',NT.neto],['D','2370',NT.ded+NT.aportes],['C','1110',NT.neto+NT.ded+NT.aportes]], h:'Se cancelan los salarios por pagar y la cuenta 2370; sale del banco la suma de los dos.'},
+    {d:'Se paga la primera cuota del préstamo: $400.000 de intereses y $600.000 de abono a capital.', l:[['D','5305',400000],['D','2105',600000],['C','1110',1000000]], h:'Los intereses son gasto financiero; el abono a capital disminuye la deuda.'},
+    {d:'El extracto bancario de marzo muestra un GMF (4 por mil) de $95.000 y comisiones bancarias de $15.000 que aún no estaban registradas.', l:[['D','5115',95000],['D','5305',15000],['C','1110',110000]], h:'Son partidas que se descubren al conciliar: el GMF es un impuesto y las comisiones un gasto financiero.'},
+    {d:'Se registra la depreciación de marzo: $100.000 del equipo de oficina y $100.000 de la máquina (12.000.000 ÷ 10 años ÷ 12 meses).', l:[['D','5160',200000],['C','1592',200000]], h:'La depreciación de los dos activos suma $200.000.'}
+   ]}
+
 
  ]
 };
