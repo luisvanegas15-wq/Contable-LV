@@ -1,6 +1,6 @@
 // Contable LV · LV Studio — funciona sin internet
-const CACHE = 'contablelv-v7';
-const ARCHIVOS = ['./', './manifest.json', './data.js', './sims.js', './resumenes.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'contablelv-v8';
+const ARCHIVOS = ['./', './manifest.json', './data.js', './sims.js', './resumenes.js', './empresa.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 // Safari no acepta respuestas "redirigidas" desde el service worker: las limpiamos
 async function limpia(r) {
@@ -30,7 +30,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return; // lo externo va directo a internet
-  if (req.url.indexOf('data.js') > -1 || req.url.indexOf('sims.js') > -1 || req.url.indexOf('resumenes.js') > -1) {
+  if (req.url.indexOf('data.js') > -1 || req.url.indexOf('sims.js') > -1 || req.url.indexOf('resumenes.js') > -1 || req.url.indexOf('empresa.js') > -1) {
     // Contenido: primero internet para recibir actualizaciones; si no hay, la copia guardada
     e.respondWith((async () => {
       try { const r = await fetch(req, { cache: 'no-store' }); if (r.ok) { const c = await caches.open(CACHE); c.put(req, r.clone()); } return r; }

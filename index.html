@@ -144,6 +144,25 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 .tema .tx i{font-style:normal;color:var(--muted);font-size:12px;flex:none;margin-top:2px}
 .expl{margin:4px 0 4px 32px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13.5px;line-height:1.55}
 .expl .ej{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--muted);font-size:12.5px}
+.op{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.op.done{opacity:.75}
+.op .num{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.op.done .num{background:var(--ok);color:#fff}
+.op.act{border:2px solid var(--acc)}
+.lin{display:flex;gap:6px;align-items:center;margin-top:8px}
+.lin .sd{width:54px;flex:none;font-size:11px;font-weight:700;padding:6px 0;text-align:center;border-radius:8px}
+.lin .sd.D{background:#DBEAFE;color:#1E40AF}.lin .sd.C{background:#FCE7F3;color:#9D174D}
+.lin select{flex:1;min-width:0;font-size:13px;padding:9px 6px}
+.lin input{width:118px;flex:none;text-align:right;font-size:14px;padding:9px 8px}
+.lin.ok select,.lin.ok input{border-color:var(--ok)}.lin.bad select,.lin.bad input{border-color:var(--bad)}
+.asi{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.asi td{padding:4px 2px;border-bottom:1px dashed var(--line)}
+.asi td.v{text-align:right;white-space:nowrap}
+.rep{width:100%;border-collapse:collapse;font-size:12.5px}
+.rep th{text-align:left;font-size:11px;color:var(--muted);padding:6px 3px;border-bottom:1px solid var(--line)}
+.rep td{padding:6px 3px;border-bottom:1px solid var(--line)}
+.rep td.v,.rep th.v{text-align:right;white-space:nowrap}
+.rep tr.t td{font-weight:700;background:var(--soft)}
 </style>
 </head>
 <body>
@@ -178,7 +197,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- INICIO -->
  <section id="v-inicio">
-  <div class="banner">Versión de prueba. Nuevo: plantillas de Excel en «Más», resúmenes de toda la carrera y simuladores DIAN.</div>
+  <div class="banner">Versión de prueba. Nuevo: empresa ficticia en «Práctica» y plantillas de Excel en «Más».</div>
   <div class="card hero">
    <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
    <div class="grow">
@@ -223,7 +242,10 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- GUÍAS DIAN -->
  <section id="v-guias" hidden>
-  <h2 class="sec">Guías DIAN</h2>
+  <h2 class="sec">Práctica</h2>
+  <div class="seg" id="prSeg" style="margin-bottom:12px"><button data-p="emp" class="on">🏢 Empresa ficticia</button><button data-p="dian">🧾 Formularios DIAN</button></div>
+  <div id="prEmp"></div>
+  <div id="prDian" hidden>
   <div class="card">
    <b id="guP" style="font-size:15px">0 de 6 guías leídas</b>
    <div class="muted">Cada formulario con su guía, el formato lleno de ejemplo y un simulador para practicar.</div>
@@ -231,6 +253,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
   </div>
   <div id="guLista"></div>
   <p class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">Las casillas cambian cada año: verifica siempre con el formulario oficial en dian.gov.co.</p>
+  </div>
  </section>
 
  <!-- GLOSARIO -->
@@ -296,7 +319,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 <nav class="bot"><div class="in">
  <button data-ir="inicio" class="on"><i>🏠</i>Inicio</button>
  <button data-ir="carrera"><i>🎓</i>Carrera</button>
- <button data-ir="guias"><i>🧾</i>DIAN</button>
+ <button data-ir="guias"><i>🧪</i>Práctica</button>
  <button data-ir="glosario"><i>📖</i>Glosario</button>
  <button data-ir="calendario"><i>📅</i>Calendario</button>
  <button data-ir="mas"><i>☰</i>Más</button>
@@ -308,6 +331,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 <script src="data.js"></script>
 <script src="sims.js"></script>
 <script src="resumenes.js"></script>
+<script src="empresa.js"></script>
 <script>
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -321,6 +345,7 @@ try { data = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { data =
 if (!data) data = { nombre:'', uni:'', sem:1, tema:'claro', vistos:{}, estado:{}, nota:{}, fav:[], nit:'' };
 if (!data.guias) data.guias = [];
 if (!data.sim) data.sim = {};
+if (!data.emp) data.emp = {};
 function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.classList.remove('show'); },1800); }
@@ -346,7 +371,7 @@ function pintar(){
   $('chipSem').textContent = 'Semestre ' + data.sem;
   if (vista === 'inicio') pintarInicio();
   if (vista === 'carrera') pintarCarrera();
-  if (vista === 'guias') pintarGuias();
+  if (vista === 'guias') { pintarGuias(); pintarEmpresa(); }
   if (vista === 'glosario') pintarGlosario();
   if (vista === 'calendario') pintarCalendario();
   if (vista === 'mas') pintarMas();
@@ -543,6 +568,85 @@ function revisarSim(){
   if (pct === 100) toast('¡Formulario correcto! 🎉');
 }
 
+
+/* ---------- Empresa ficticia ---------- */
+$('prSeg').onclick = function(e){ var b = e.target.closest('[data-p]'); if (!b) return; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); $('prEmp').hidden = b.dataset.p !== 'emp'; $('prDian').hidden = b.dataset.p !== 'dian'; };
+function hechas(mid){ return data.emp[mid] || (data.emp[mid] = []); }
+function nomCta(c){ return c + ' · ' + CUENTAS[c]; }
+function pintarEmpresa(){
+  $('prEmp').innerHTML = '<div class="card hero" style="display:block"><div style="font-size:12px;opacity:.85">Tu empresa de práctica</div><div style="font-size:20px;font-weight:800;margin:2px 0 6px">☕ '+esc(EMPRESA.nombre)+'</div><p style="font-size:13px;line-height:1.55;opacity:.92">'+esc(EMPRESA.historia)+'</p></div>'+
+    EMPRESA.meses.map(function(m){
+      var h = hechas(m.id).length, n = m.ops.length, p = Math.round(h/n*100);
+      return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
+    }).join('')+
+    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 Mes 2 · Febrero 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">IVA, retención en la fuente y la primera nómina. Llega en la próxima actualización.</p></div>';
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-mes]'); if (b) abrirMes(b.dataset.mes); });
+function mesDe(mid){ return EMPRESA.meses.filter(function(m){ return m.id === mid; })[0]; }
+function tablaAsiento(op){ return '<table class="asi">'+op.l.map(function(l){ return '<tr><td>'+(l[0]==='C'?'&nbsp;&nbsp;&nbsp;&nbsp;':'')+esc(nomCta(l[1]))+'</td><td class="v">'+(l[0]==='D'?pesos(l[2]):'')+'</td><td class="v">'+(l[0]==='C'?pesos(l[2]):'')+'</td></tr>'; }).join('')+'</table>'; }
+function abrirMes(mid, scrollAct){
+  var m = mesDe(mid), hs = hechas(mid), act = -1;
+  for (var i = 0; i < m.ops.length; i++) if (hs.indexOf(i) < 0) { act = i; break; }
+  var opts = '<option value="">Elige la cuenta…</option>' + Object.keys(CUENTAS).map(function(c){ return '<option value="'+c+'">'+esc(nomCta(c))+'</option>'; }).join('');
+  var h = '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:var(--acc)">'+esc(m.sem)+'</span><h2 style="font-size:19px;margin-top:6px;line-height:1.25">'+esc(m.n)+' · '+esc(m.t)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
+    '<div class="card" style="margin-top:10px"><b style="font-size:14px">'+hs.length+' de '+m.ops.length+' operaciones registradas</b><div class="bar" style="margin-top:8px"><i style="width:'+Math.round(hs.length/m.ops.length*100)+'%"></i></div><p class="muted" style="font-size:12px;margin-top:8px">Registra cada operación eligiendo las cuentas y los valores del débito y del crédito. '+esc(m.nota)+'</p></div>';
+  m.ops.forEach(function(op, i){
+    var done = hs.indexOf(i) > -1;
+    h += '<div class="op'+(done?' done':'')+(i===act?' act':'')+'" id="op'+i+'"><div class="row" style="align-items:flex-start"><span class="num">'+(done?'✓':i+1)+'</span><p class="grow" style="font-size:13.5px;line-height:1.5">'+esc(op.d)+'</p></div>';
+    if (done) h += tablaAsiento(op);
+    else if (i === act) {
+      var lins = op.l.slice().sort(function(a,b){ return a[0] === b[0] ? 0 : a[0] === 'D' ? -1 : 1; });
+      h += lins.map(function(l, k){ return '<div class="lin" data-k="'+k+'" data-sd="'+l[0]+'"><span class="sd '+l[0]+'">'+(l[0]==='D'?'Débito':'Crédito')+'</span><select>'+opts+'</select><input inputmode="numeric" placeholder="$0"></div>'; }).join('')+
+        '<p class="muted" id="opPista" style="font-size:12.5px;color:#B45309;margin-top:8px" hidden></p>'+
+        '<div class="row" style="margin-top:10px"><button class="btn sec sm" id="opSol">Ver solución</button><button class="btn sec sm" id="opHint">💡 Pista</button><button class="btn sm grow" id="opOk">Revisar</button></div>';
+    }
+    h += '</div>';
+  });
+  if (act === -1) h += '<div class="card" style="text-align:center"><div style="font-size:30px">🎉</div><b>¡Completaste el '+esc(m.n.split(' · ')[0].toLowerCase())+'!</b><p class="muted" style="font-size:13px;margin:6px 0 12px">Mira cómo quedaron los libros y los estados financieros de la empresa.</p><button class="btn full" id="verRep">📊 Ver libros y estados financieros</button></div>';
+  else if (hs.length) h += '<button class="btn sec full" id="verRep">📊 Ver cómo van los libros</button>';
+  $('sheet').innerHTML = h; $('sheetBg').hidden = false;
+  if ($('verRep')) $('verRep').onclick = function(){ abrirReportes(mid); };
+  if (act > -1) {
+    var op = m.ops[act], box = $('op'+act);
+    box.querySelectorAll('.lin input').forEach(function(inp){ inp.addEventListener('blur', function(){ var n = numDe(inp.value); inp.value = isNaN(n) ? '' : pesos(n); }); });
+    $('opHint').onclick = function(){ $('opPista').hidden = false; $('opPista').textContent = '💡 ' + op.h; };
+    $('opSol').onclick = function(){ box.querySelectorAll('.lin').forEach(function(ln){ var sd = ln.dataset.sd, ls = op.l.filter(function(l){ return l[0]===sd; }), idx = [].slice.call(box.querySelectorAll('.lin[data-sd="'+sd+'"]')).indexOf(ln); ln.querySelector('select').value = ls[idx][1]; ln.querySelector('input').value = pesos(ls[idx][2]); }); $('opPista').hidden = false; $('opPista').textContent = '👀 Esta es la solución. Toca Revisar para continuar. ' + op.h; };
+    $('opOk').onclick = function(){
+      var bien = true;
+      ['D','C'].forEach(function(sd){
+        var esp = op.l.filter(function(l){ return l[0]===sd; }).map(function(l){ return l[1]+'|'+l[2]; }).sort();
+        var lns = [].slice.call(box.querySelectorAll('.lin[data-sd="'+sd+'"]'));
+        var dado = lns.map(function(ln){ return ln.querySelector('select').value + '|' + numDe(ln.querySelector('input').value); });
+        lns.forEach(function(ln, k){ var ok = esp.indexOf(dado[k]) > -1; ln.classList.toggle('ok', ok); ln.classList.toggle('bad', !ok); if (!ok) bien = false; });
+      });
+      if (bien) { hs.push(act); guardar(); toast(hs.length === m.ops.length ? '¡Mes completo! 🎉' : '¡Asiento correcto! ✓'); abrirMes(mid, true); pintar(); }
+      else { $('opPista').hidden = false; $('opPista').textContent = '✗ Revisa las líneas en rojo: la cuenta o el valor no coinciden. ' + op.h; }
+    };
+    if (scrollAct) setTimeout(function(){ box.scrollIntoView({behavior:'smooth', block:'center'}); }, 50);
+  }
+}
+function abrirReportes(mid){
+  var m = mesDe(mid), hs = hechas(mid), mov = {};
+  hs.slice().sort(function(a,b){ return a-b; }).forEach(function(i){ m.ops[i].l.forEach(function(l){ var c = mov[l[1]] || (mov[l[1]] = {d:0,c:0}); if (l[0]==='D') c.d += l[2]; else c.c += l[2]; }); });
+  var cods = Object.keys(mov).sort(), td = 0, tc = 0, g = {};
+  function saldo(c){ return naturaleza(c)==='D' ? mov[c].d - mov[c].c : mov[c].c - mov[c].d; }
+  cods.forEach(function(c){ var k = c[0]; g[k] = (g[k]||0) + (c==='1592' ? -(mov[c].c - mov[c].d) : saldo(c)); });
+  var ing = g['4']||0, cos = g['6']||0, gas = g['5']||0, util = ing - cos - gas;
+  var act = g['1']||0, pas = g['2']||0, pat = g['3']||0;
+  var bal = cods.map(function(c){ var sd = Math.max(mov[c].d-mov[c].c,0), sc = Math.max(mov[c].c-mov[c].d,0); td += sd; tc += sc; return '<tr><td>'+esc(nomCta(c))+'</td><td class="v">'+(sd?pesos(sd):'')+'</td><td class="v">'+(sc?pesos(sc):'')+'</td></tr>'; }).join('');
+  var diario = hs.slice().sort(function(a,b){ return a-b; }).map(function(i){ return '<tr><td colspan="3" style="font-weight:700;font-size:11.5px;color:var(--muted)">Operación '+(i+1)+'</td></tr>' + m.ops[i].l.map(function(l){ return '<tr><td>'+(l[0]==='C'?'&nbsp;&nbsp;&nbsp;':'')+esc(nomCta(l[1]))+'</td><td class="v">'+(l[0]==='D'?pesos(l[2]):'')+'</td><td class="v">'+(l[0]==='C'?pesos(l[2]):'')+'</td></tr>'; }).join(''); }).join('');
+  function fila(t, v, tot){ return '<tr'+(tot?' class="t"':'')+'><td>'+t+'</td><td class="v">'+pesos(v)+'</td></tr>'; }
+  var h = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">📊 '+esc(EMPRESA.nombre)+'</h2><button class="x" data-cerrar>×</button></div><p class="muted" style="font-size:12.5px;margin:4px 0 12px">'+esc(m.n)+(hs.length < m.ops.length ? ' · con '+hs.length+' de '+m.ops.length+' operaciones' : '')+'</p>'+
+    '<div class="card"><h3>Estado de resultados</h3><table class="rep">'+fila('Ingresos por ventas', ing)+fila('(−) Costo de ventas', cos)+fila('Utilidad bruta', ing-cos, true)+fila('(−) Gastos', gas)+fila('Utilidad del mes', util, true)+'</table></div>'+
+    '<div class="card"><h3>Estado de situación financiera</h3><table class="rep">'+fila('Total activo', act, true)+fila('Total pasivo', pas)+fila('Patrimonio (capital)', pat)+fila('Utilidad del mes', util)+fila('Total pasivo + patrimonio', pas+pat+util, true)+'</table><p style="font-size:12.5px;margin-top:8px;font-weight:600;color:'+(act===pas+pat+util?'var(--ok)':'var(--bad)')+'">'+(act===pas+pat+util?'✓ Activo = Pasivo + Patrimonio':'✗ No cuadra')+'</p></div>'+
+    '<div class="card"><h3>Balance de prueba</h3><table class="rep"><tr><th>Cuenta</th><th class="v">Deudor</th><th class="v">Acreedor</th></tr>'+bal+'<tr class="t"><td>Totales</td><td class="v">'+pesos(td)+'</td><td class="v">'+pesos(tc)+'</td></tr></table></div>'+
+    '<div class="card"><h3>Libro diario</h3><table class="rep"><tr><th>Cuenta</th><th class="v">Débito</th><th class="v">Crédito</th></tr>'+diario+'</table></div>'+
+    '<button class="btn sec full" id="repVolver">← Volver al mes</button>'+
+    '<p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Practica lo mismo en la plantilla de Excel «Libro diario» (Más → Plantillas).</p>';
+  $('sheet').innerHTML = h; $('sheet').scrollTop = 0;
+  $('repVolver').onclick = function(){ abrirMes(mid); };
+}
+
 /* ---------- Glosario ---------- */
 var gArea = 'todo', gLetra = '';
 var GL = GLOSARIO.slice().sort(function(a,b){ return a[0].localeCompare(b[0],'es'); });
@@ -617,10 +721,10 @@ $('bkExp').onclick = function(){
 $('bkImp').onclick = function(){ $('bkFile').click(); };
 $('bkFile').onchange = function(){
   var f = this.files[0]; if (!f) return; var r = new FileReader();
-  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{} }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
+  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, emp:{} }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
   r.readAsText(f); this.value = '';
 };
-$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
+$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], guias:[], sim:{}, emp:{}, nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
 $('instalar').onclick = function(){
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   $('sheet').innerHTML = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">Instalar Contable LV</h2><button class="x" data-cerrar>×</button></div><div class="card" style="margin-top:12px"><p style="font-size:14px;line-height:1.7">'+(ios ? '1. Abre esta página en <b>Safari</b>.<br>2. Toca el botón <b>Compartir</b> (cuadro con flecha).<br>3. Elige <b>«Agregar a inicio»</b>.' : '1. Abre esta página en <b>Chrome</b>.<br>2. Toca el menú <b>⋮</b> arriba a la derecha.<br>3. Elige <b>«Instalar app»</b> o «Agregar a pantalla principal».')+'</p></div><p class="muted">Después la abres desde el ícono, como cualquier app, y funciona sin internet.</p>';
