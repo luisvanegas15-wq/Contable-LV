@@ -179,6 +179,11 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
  #printArea .v{text-align:right}#printArea tr.t td{font-weight:700;background:#E6F4F1}
  #printArea .pie{font-size:8pt;color:#555;margin-top:8mm}
 }
+.cres{margin-top:12px}
+.cres .rw{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.cres .rw b{white-space:nowrap}
+.cres .rw.big{background:var(--soft);border-radius:10px;padding:10px;border:none;margin:4px 0;font-size:15px}
+.cres .rw.big b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -213,7 +218,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- INICIO -->
  <section id="v-inicio">
-  <div class="banner">Versión de prueba. Nuevo: empresa ficticia en «Práctica» y plantillas de Excel en «Más».</div>
+  <div class="banner">Versión de prueba. Nuevo: calculadoras y mes 2 de la empresa ficticia en «Práctica».</div>
   <div class="card hero">
    <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
    <div class="grow">
@@ -259,8 +264,9 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
  <!-- GUÍAS DIAN -->
  <section id="v-guias" hidden>
   <h2 class="sec">Práctica</h2>
-  <div class="seg" id="prSeg" style="margin-bottom:12px"><button data-p="emp" class="on">🏢 Empresa ficticia</button><button data-p="dian">🧾 Formularios DIAN</button></div>
+  <div class="seg" id="prSeg" style="margin-bottom:12px"><button data-p="emp" class="on">🏢 Empresa</button><button data-p="dian">🧾 DIAN</button><button data-p="calc">🧮 Calcular</button></div>
   <div id="prEmp"></div>
+  <div id="prCalc" hidden></div>
   <div id="prDian" hidden>
   <div class="card">
    <b id="guP" style="font-size:15px">0 de 6 guías leídas</b>
@@ -328,7 +334,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.10</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.11</p>
  </section>
 </div>
 
@@ -349,6 +355,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 <script src="sims.js"></script>
 <script src="resumenes.js"></script>
 <script src="empresa.js"></script>
+<script src="calcs.js"></script>
 <script>
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
@@ -389,7 +396,7 @@ function pintar(){
   $('chipSem').textContent = 'Semestre ' + data.sem;
   if (vista === 'inicio') pintarInicio();
   if (vista === 'carrera') pintarCarrera();
-  if (vista === 'guias') { pintarGuias(); pintarEmpresa(); }
+  if (vista === 'guias') { pintarGuias(); pintarEmpresa(); pintarCalcs(); }
   if (vista === 'glosario') pintarGlosario();
   if (vista === 'calendario') pintarCalendario();
   if (vista === 'mas') pintarMas();
@@ -588,7 +595,7 @@ function revisarSim(){
 
 
 /* ---------- Empresa ficticia ---------- */
-$('prSeg').onclick = function(e){ var b = e.target.closest('[data-p]'); if (!b) return; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); $('prEmp').hidden = b.dataset.p !== 'emp'; $('prDian').hidden = b.dataset.p !== 'dian'; };
+$('prSeg').onclick = function(e){ var b = e.target.closest('[data-p]'); if (!b) return; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); $('prEmp').hidden = b.dataset.p !== 'emp'; $('prDian').hidden = b.dataset.p !== 'dian'; $('prCalc').hidden = b.dataset.p !== 'calc'; };
 function hechas(mid){ return data.emp[mid] || (data.emp[mid] = []); }
 function nomCta(c){ return c + ' · ' + CUENTAS[c]; }
 function pintarEmpresa(){
@@ -597,6 +604,7 @@ function pintarEmpresa(){
       var h = hechas(m.id).length, n = m.ops.length, p = Math.round(h/n*100);
       var prev = EMPRESA.meses[mi-1];
       var aviso = prev && hechas(prev.id).length < prev.ops.length ? ' · mejor después del '+prev.n.split(' · ')[0].toLowerCase() : '';
+      if (BLOQUEO_MESES && aviso) return '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 '+esc(m.n)+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">'+esc(m.t)+'. Se desbloquea al terminar el '+esc(prev.n.split(' · ')[0].toLowerCase())+'.</p></div>';
       return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones'+esc(aviso)+'</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
     }).join('')+
     '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 3 · Marzo 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">Declaraciones de IVA y retención, cierre del trimestre. Llega en una próxima actualización.</p></div>';
@@ -833,6 +841,39 @@ function descargarExcel(mid){
     XLSX.writeFile(wb, 'Cafe_Montana_' + m.id + '_informes.xlsx');
     toast('Excel descargado ✓');
   });
+}
+
+
+/* ---------- Calculadoras ---------- */
+function pintarCalcs(){
+  $('prCalc').innerHTML = CALCS.map(function(c){ return '<button class="mat" data-calc="'+c.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+c.ico+'</span><span class="grow"><b>'+esc(c.n)+'</b><span class="muted" style="font-size:12px">'+esc(c.d)+'</span></span><span style="color:var(--muted)">›</span></button>'; }).join('') +
+    '<p class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">Valores 2026. Herramientas de estudio: verifica siempre la norma vigente.</p>';
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-calc]'); if (b) abrirCalc(b.dataset.calc); });
+function abrirCalc(id){
+  var c = CALCS.filter(function(x){ return x.id === id; })[0];
+  var h = '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:var(--acc)">Calculadora</span><h2 style="font-size:19px;margin-top:6px">'+c.ico+' '+esc(c.n)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
+    '<p class="muted" style="margin:8px 0 10px;font-size:13px">'+esc(c.d)+'</p><div class="card">';
+  c.campos.forEach(function(f){
+    h += '<label class="f" for="cf_'+f.id+'" style="margin-top:8px">'+esc(f.l)+'</label>';
+    if (f.t === 'sel') h += '<select id="cf_'+f.id+'">'+f.op.map(function(o){ return '<option>'+esc(o)+'</option>'; }).join('')+'</select>';
+    else if (f.t === 'date') h += '<input id="cf_'+f.id+'" type="date" value="'+f.v+'">';
+    else h += '<input id="cf_'+f.id+'" inputmode="decimal" value="'+(f.v >= 1000 ? pesos(f.v) : f.v)+'">';
+  });
+  h += '<div class="cres" id="cRes"></div></div>' + (c.nota ? '<p class="muted" style="font-size:12px;margin:0 4px">'+esc(c.nota)+'</p>' : '');
+  $('sheet').innerHTML = h; $('sheetBg').hidden = false; $('sheet').scrollTop = 0;
+  function leer(){
+    var x = {};
+    c.campos.forEach(function(f){ var el = $('cf_'+f.id); if (f.t === 'num') { var t = el.value.replace(/\$/g,'').replace(/\./g,'').replace(',', '.').replace(/[^0-9.\-]/g,''); x[f.id] = parseFloat(t) || 0; } else x[f.id] = el.value; });
+    return x;
+  }
+  function calc(){ $('cRes').innerHTML = c.calc(leer()).map(function(r){ return '<div class="rw'+(r[2]?' big':'')+'"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'; }).join(''); }
+  c.campos.forEach(function(f){
+    var el = $('cf_'+f.id);
+    el.addEventListener(f.t === 'num' ? 'input' : 'change', calc);
+    if (f.t === 'num') el.addEventListener('blur', function(){ var v = leer()[f.id]; if (Math.abs(v) >= 1000 && v === Math.round(v)) el.value = pesos(v); });
+  });
+  calc();
 }
 
 /* ---------- Glosario ---------- */
