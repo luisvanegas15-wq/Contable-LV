@@ -130,6 +130,31 @@ var EMPRESA = {
     {d:'Se causa y se paga la nómina administrativa de mayo (mismos valores).', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en abril.'},
     {d:'Gasto de seguro de mayo y depreciación del mes. En mayo no hubo producción, así que la depreciación de la máquina va al gasto.', l:[['D','5130',200000],['D','5160',200000],['C','1705',200000],['C','1592',200000]], h:'Seguro 200.000; depreciación de oficina 100.000 y de la máquina 100.000.'}
    ]}
+  ,
+  {id:'m6', n:'Mes 6 · Junio 2026', t:'Gran contrato, prima y análisis del semestre', sem:'Semestres 3 a 5', nota:'Café Montaña firma un contrato con un supermercado. Igual que en abril, la materia prima se compra sin IVA ni retención para concentrarse en los costos.',
+   ops:[
+    {d:'Para cumplir el contrato se compra café verde a crédito por $24.000.000.', l:[['D','1405',24000000],['C','2205',24000000]], h:'Aumenta la materia prima y la deuda con el proveedor.'},
+    {d:'Se envía a producción toda la materia prima disponible para la orden OP-02: $25.000.000 (los $1.000.000 que quedaban de abril más la compra).', l:[['D','1410',25000000],['C','1405',25000000]], h:'Materia prima a productos en proceso.'},
+    {d:'El costo de los tostadores temporales de la orden OP-02 es $4.500.000, que queda por pagar.', l:[['D','1410',4500000],['C','2505',4500000]], h:'Mano de obra directa a productos en proceso.'},
+    {d:'CIF de la orden OP-02: energía y empaques por $2.400.000 pagados por el banco, y depreciación de la máquina de junio $100.000.', l:[['D','1410',2500000],['C','1110',2400000],['C','1592',100000]], h:'Los CIF se acumulan en productos en proceso.'},
+    {tipo:'form', d:'Llena la hoja de costos de la orden OP-02: se produjeron 3.200 bolsas.', h:'Costo total = MP + MOD + CIF. Costo unitario = costo total ÷ 3.200.',
+     campos:[['Materia prima',25000000],['Mano de obra directa',4500000],['Costos indirectos de fabricación',2500000],['Costo total de la orden',32000000],['Unidades producidas',3200],['Costo unitario por bolsa',10000]]},
+    {d:'Se termina la orden OP-02: las 3.200 bolsas pasan a producto terminado.', l:[['D','1430',32000000],['C','1410',32000000]], h:'De productos en proceso a productos terminados.'},
+    {d:'Se entregan al supermercado 3.000 bolsas a $22.000 cada una ($66.000.000) más IVA del 5 % ($3.300.000), a crédito. El supermercado practica retención del 2,5 % ($1.650.000).', l:[['D','1305',67650000],['D','1355',1650000],['C','4120',66000000],['C','2408',3300000]], h:'Cuenta por cobrar = 69.300.000 − 1.650.000. La retención es un anticipo de impuestos a favor.'},
+    {d:'Costo de las 3.000 bolsas vendidas.', l:[['D','6120',30000000],['C','1430',30000000]], h:'3.000 × $10.000 de costo unitario.'},
+    {d:'El supermercado paga la factura completa: $67.650.000.', l:[['D','1110',67650000],['C','1305',67650000]], h:'Entra dinero al banco y se cancela la cuenta por cobrar.'},
+    {d:'El cliente de los accesorios del mes 5 paga $8.155.000.', l:[['D','1110',8155000],['C','1305',8155000]], h:'Se cancela la cuenta por cobrar.'},
+    {d:'Se paga a los proveedores de café verde todo lo que se les debe: $29.000.000 ($5.000.000 de abril y $24.000.000 de junio).', l:[['D','2205',29000000],['C','1110',29000000]], h:'Disminuyen los proveedores y el banco.'},
+    {d:'Se paga a los tostadores temporales: $4.500.000.', l:[['D','2505',4500000],['C','1110',4500000]], h:'Se cancela la cuenta por pagar.'},
+    {d:'Se declara y paga a tiempo la retención de mayo: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Sin sanción.'},
+    {d:'Se paga el arriendo de junio: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
+    {d:'Se causa y se paga la nómina administrativa de junio.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en mayo.'},
+    {d:'El 30 de junio se paga la prima del primer semestre a Camilo y Laura: lo acumulado de febrero a junio, $'+(5*NT.prima).toLocaleString('es-CO')+'.', l:[['D','2520',5*NT.prima],['C','1110',5*NT.prima]], h:'Se cancela lo provisionado en 2520 (cinco meses de prima). En la práctica, la pequeña diferencia frente al cálculo exacto por días se ajusta al gasto.'},
+    {d:'Gasto de seguro de junio y depreciación del equipo de oficina (la de la máquina ya fue a producción).', l:[['D','5130',200000],['D','5160',100000],['C','1705',200000],['C','1592',100000]], h:'Seguro 200.000 y depreciación de oficina 100.000.'},
+    {tipo:'form', d:'Análisis financiero del primer semestre. Abre «📊 Ver cómo van los libros» (abajo) y con los estados acumulados a junio calcula los indicadores. Para este ejercicio, todo el pasivo se considera de corto plazo. Escribe los porcentajes como número entero.', h:'Utilidad bruta = ingresos − costo de ventas. Margen bruto = utilidad bruta ÷ ingresos. Margen neto = utilidad ÷ ingresos. Capital de trabajo = activo corriente − pasivo corriente. Endeudamiento = pasivo ÷ activo.',
+     campos:[['Ingresos del semestre',122500000],['Costo de ventas',62100000],['Utilidad bruta',60400000],['Gastos del semestre',48224920],['Utilidad del semestre',12175080],['Margen bruto (%)',49,1],['Margen neto (%)',10,1],['Activo corriente',62299375],['Capital de trabajo',25175080],['Endeudamiento (%)',47,1]]}
+   ]}
+
 
 
 

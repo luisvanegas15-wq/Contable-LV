@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.15</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.16</p>
  </section>
 </div>
 
@@ -617,7 +617,7 @@ function pintarEmpresa(){
       if (BLOQUEO_MESES && aviso) return '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 '+esc(m.n)+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">'+esc(m.t)+'. Se desbloquea al terminar el '+esc(prev.n.split(' · ')[0].toLowerCase())+'.</p></div>';
       return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones'+esc(aviso)+'</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
     }).join('')+
-    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 6 · Junio 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">Pago de la prima, análisis financiero del semestre y presupuesto. Llega en una próxima actualización.</p></div>';
+    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 7 · Julio 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">NIIF: arrendamiento (NIIF 16), deterioro de cartera y presupuesto del segundo semestre. Llega en una próxima actualización.</p></div>';
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-mes]'); if (b) abrirMes(b.dataset.mes); });
 function mesDe(mid){ return EMPRESA.meses.filter(function(m){ return m.id === mid; })[0]; }
@@ -632,7 +632,7 @@ function abrirMes(mid, scrollAct){
     var done = hs.indexOf(i) > -1;
     h += '<div class="op'+(done?' done':'')+(i===act?' act':'')+'" id="op'+i+'"><div class="row" style="align-items:flex-start"><span class="num">'+(done?'✓':i+1)+'</span><p class="grow" style="font-size:13.5px;line-height:1.5">'+esc(op.d)+'</p></div>';
     if (op.tipo === 'nomina') { if (done) h += tablaNomina(); else if (i === act) h += formNomina(); h += '</div>'; return; }
-    if (op.tipo === 'form') { if (done) h += '<table class="asi">'+op.campos.map(function(c){ return '<tr><td>'+esc(c[0])+'</td><td class="v">'+(c[0].indexOf('nidades')>-1?c[1]:pesos(c[1]))+'</td></tr>'; }).join('')+'</table>'; else if (i === act) h += formGen(op); h += '</div>'; return; }
+    if (op.tipo === 'form') { if (done) h += '<table class="asi">'+op.campos.map(function(c){ return '<tr><td>'+esc(c[0])+'</td><td class="v">'+(c[0].indexOf('nidades')>-1?c[1]:c[0].indexOf('(%)')>-1?c[1]+' %':pesos(c[1]))+'</td></tr>'; }).join('')+'</table>'; else if (i === act) h += formGen(op); h += '</div>'; return; }
     if (done) h += tablaAsiento(op);
     else if (i === act) {
       var lins = op.l.slice().sort(function(a,b){ return a[0] === b[0] ? 0 : a[0] === 'D' ? -1 : 1; });
@@ -730,18 +730,18 @@ function activarNomina(mid, act, scrollAct){
 
 /* ---------- Formularios de práctica dentro de un mes ---------- */
 function formGen(op){
-  return '<table class="inf" style="margin-top:6px">'+op.campos.map(function(c, k){ return '<tr data-fk="'+k+'"><td>'+esc(c[0])+'</td><td style="text-align:right"><input inputmode="numeric" placeholder="'+(c[0].indexOf('nidades')>-1?'0':'$0')+'"></td></tr>'; }).join('')+'</table>'+
+  return '<table class="inf" style="margin-top:6px">'+op.campos.map(function(c, k){ return '<tr data-fk="'+k+'"><td>'+esc(c[0])+'</td><td style="text-align:right"><input inputmode="numeric" placeholder="'+(c[0].indexOf('nidades')>-1?'0':c[0].indexOf('(%)')>-1?'0 %':'$0')+'"></td></tr>'; }).join('')+'</table>'+
     '<p class="muted" id="opPista" style="font-size:12.5px;color:#B45309;margin-top:8px" hidden></p><div class="row" style="margin-top:10px"><button class="btn sec sm" id="opSol">Ver solución</button><button class="btn sec sm" id="opHint">💡 Pista</button><button class="btn sm grow" id="opOk">Revisar</button></div>';
 }
 function activarForm(mid, act, scrollAct){
   var op = mesDe(mid).ops[act], box = $('op'+act);
-  function fmt(k, n){ return op.campos[k][0].indexOf('nidades') > -1 ? String(n) : pesos(n); }
+  function fmt(k, n){ var l = op.campos[k][0]; return l.indexOf('nidades') > -1 ? String(n) : l.indexOf('(%)') > -1 ? n + ' %' : pesos(n); }
   box.querySelectorAll('tr[data-fk] input').forEach(function(inp){ inp.addEventListener('blur', function(){ var n = numDe(inp.value); inp.value = isNaN(n) ? '' : fmt(+inp.closest('tr').dataset.fk, n); }); });
   $('opHint').onclick = function(){ $('opPista').hidden = false; $('opPista').textContent = '💡 ' + op.h; };
   $('opSol').onclick = function(){ box.querySelectorAll('tr[data-fk]').forEach(function(tr){ var k = +tr.dataset.fk; tr.querySelector('input').value = fmt(k, op.campos[k][1]); }); $('opPista').hidden = false; $('opPista').textContent = '👀 Esta es la solución. Toca Revisar para continuar.'; };
   $('opOk').onclick = function(){
     var bien = 0, tot = 0;
-    box.querySelectorAll('tr[data-fk]').forEach(function(tr){ var k = +tr.dataset.fk, n = numDe(tr.querySelector('input').value), ok = !isNaN(n) && Math.abs(n - op.campos[k][1]) <= 2; tot++; if (ok) bien++; tr.classList.toggle('ok', ok); tr.classList.toggle('bad', !ok); });
+    box.querySelectorAll('tr[data-fk]').forEach(function(tr){ var k = +tr.dataset.fk, n = numDe(tr.querySelector('input').value), ok = !isNaN(n) && Math.abs(n - op.campos[k][1]) <= (op.campos[k][2] !== undefined ? op.campos[k][2] : 2); tot++; if (ok) bien++; tr.classList.toggle('ok', ok); tr.classList.toggle('bad', !ok); });
     if (bien === tot) { hechas(mid).push(act); guardar(); toast('¡Correcto! ✓'); abrirMes(mid, true); pintar(); }
     else { $('opPista').hidden = false; $('opPista').textContent = '✗ ' + bien + ' de ' + tot + ' valores bien. ' + op.h; }
   };
