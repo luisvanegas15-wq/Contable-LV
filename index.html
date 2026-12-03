@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contable LV · LV Studio</title>
+<meta name="description" content="Contable LV: tu carrera de Contaduría Pública organizada por semestre, glosario contable, calendario tributario y progreso.">
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Contable LV">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F7F6;--card:#FFFFFF;--ink:#0F2A2A;--muted:#5E7472;--line:#E2EBE9;--soft:#E6F4F1;--acc:#0F766E;--acc2:#14B8A6;--gold:#F5B544;--ok:#16A34A;--bad:#DC2626}
+[data-tema="oscuro"]{--bg:#0B1716;--card:#122423;--ink:#E7F5F3;--muted:#9BB5B2;--line:#21403D;--soft:#173331;--acc:#2DD4BF;--acc2:#14B8A6}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{overflow-x:hidden;max-width:100%}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+input,select,textarea,button{font-family:inherit;font-size:16px}
+input,select{color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+button{cursor:pointer;border:none;background:none;color:inherit}
+.wrap{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 110px}
+header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;flex:none;background:linear-gradient(135deg,#14B8A6,#0F766E);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.5px;position:relative}
+.logo::after{content:"";position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.brand b{display:block;font-size:19px;line-height:1.1}
+.brand small{font-size:11px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:30px;background:var(--soft);color:var(--acc)}
+h2.sec{font-size:21px;margin:2px 0 12px}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:0 6px 22px rgba(15,118,110,.07);margin-bottom:12px;border:1px solid var(--line)}
+.card h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 small{font-weight:500;color:var(--muted);font-size:12px}
+.muted{color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(140deg,#0F766E 0%,#115E59 55%,#134E4A 100%);color:#fff;border:none;display:flex;gap:16px;align-items:center}
+.hero .muted{color:rgba(255,255,255,.8)}
+.ring{width:108px;height:108px;position:relative;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .in b{font-size:26px;line-height:1}
+.ring .in span{font-size:10px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{background:rgba(255,255,255,.13);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:10px;opacity:.85}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:8px;transition:width .3s}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;background:var(--acc);color:#fff}
+.btn.sec{background:var(--soft);color:var(--acc)}
+.btn.full{width:100%}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:8px 13px;border-radius:30px;font-size:13px;font-weight:600;background:var(--card);border:1.5px solid var(--line);color:var(--muted)}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mat{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;width:100%;text-align:left}
+.mat .dot{width:10px;height:42px;border-radius:6px;flex:none}
+.mat b{font-size:14px;display:block;line-height:1.3}
+.mat .bar{margin-top:6px;height:6px;display:block}
+.mat .grow>span{display:block}
+.est{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;flex:none}
+.est.p{background:var(--line);color:var(--muted)}
+.est.c{background:#FEF3C7;color:#92400E}
+.est.a{background:#DCFCE7;color:#166534}
+.tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;color:#fff;display:inline-block}
+.tema{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left;font-size:14px}
+.tema:last-child{border-bottom:none}
+.ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:1px}
+.tema.on .ck{background:var(--ok);border-color:var(--ok)}
+.tema.on span:last-child{color:var(--muted);text-decoration:line-through}
+.ck{font-weight:800}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.term{padding:12px 2px;border-bottom:1px solid var(--line)}
+.term:last-child{border-bottom:none}
+.term .row b{font-size:15px}
+.term p{font-size:13.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.fav{font-size:18px;color:var(--line);padding:2px 4px}
+.fav.on{color:var(--gold)}
+.vto{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.vto:last-child{border-bottom:none}
+.fecha{width:52px;flex:none;text-align:center;border-radius:12px;background:var(--soft);padding:6px 0}
+.fecha b{display:block;font-size:19px;color:var(--acc);line-height:1}
+.fecha span{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase}
+.vto.pas{opacity:.5}
+.dias{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#FEE2E2;color:#991B1B;flex:none}
+.dias.ok{background:var(--soft);color:var(--acc)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td{padding:9px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td:first-child{font-weight:600}
+nav.bot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.bot .in{display:flex;max-width:520px;width:100%}
+nav.bot button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;border-radius:12px}
+nav.bot button i{font-style:normal;font-size:20px;line-height:1}
+nav.bot button.on{color:var(--acc);background:var(--soft)}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,20,19,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.x{width:34px;height:34px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px;flex:none}
+.ob{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto}
+.ob .wrap{padding-bottom:40px}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.toast{white-space:nowrap;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0F2A2A;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.banner{background:#FFF7E6;border:1px solid #F5D99A;color:#7A5200;border-radius:14px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+[data-tema="oscuro"] .banner{background:#2A2210;border-color:#5C4A1B;color:#F5D99A}
+.dia{background:linear-gradient(135deg,var(--soft),var(--card))}
+.dia .t{font-size:18px;font-weight:700;color:var(--acc)}
+.list-link{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 2px;border-bottom:1px solid var(--line);font-size:15px;text-align:left}
+.list-link:last-child{border-bottom:none}
+.letras{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.letras button{width:30px;height:30px;border-radius:9px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.letras button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- Bienvenida -->
+<div class="ob" id="ob" hidden>
+ <div class="wrap">
+  <div style="text-align:center;margin:30px 0 20px">
+   <div class="logo" style="width:72px;height:72px;font-size:24px;border-radius:22px;margin:0 auto 14px">CLV</div>
+   <h1 style="font-size:26px">Contable LV</h1>
+   <p class="muted" style="margin-top:6px">Tu carrera de Contaduría Pública organizada por semestre, con glosario, calendario tributario y tu progreso.</p>
+  </div>
+  <div class="card">
+   <label class="f" for="obNom">¿Cómo te llamas?</label>
+   <input id="obNom" placeholder="Tu nombre" autocomplete="given-name">
+   <label class="f" for="obUni">¿En qué universidad estudias?</label>
+   <select id="obUni"></select>
+   <input id="obUniOtra" placeholder="Escribe tu universidad" style="margin-top:8px" hidden>
+   <label class="f" for="obSem">¿En qué semestre vas?</label>
+   <select id="obSem"></select>
+   <button class="btn full" id="obOk" style="margin-top:18px">Empezar</button>
+  </div>
+  <p class="muted" style="text-align:center;font-size:12px">Tus datos se guardan solo en este celular.</p>
+ </div>
+</div>
+
+<div class="wrap">
+ <header class="top">
+  <div class="brand"><div class="logo">CLV</div><div><b>Contable LV</b><small>LV Studio</small></div></div>
+  <span class="chip" id="chipSem">Semestre 1</span>
+ </header>
+
+ <!-- INICIO -->
+ <section id="v-inicio">
+  <div class="banner">Versión de prueba · fase 1. Pronto llegan las guías DIAN, la empresa ficticia y los ejercicios.</div>
+  <div class="card hero">
+   <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
+   <div class="grow">
+    <div style="font-size:13px;opacity:.85" id="hola">Hola</div>
+    <div style="font-size:17px;font-weight:700;line-height:1.3" id="heroUni">Tu carrera</div>
+    <div class="stats">
+     <div class="stat"><b id="stTem">0</b><span>temas</span></div>
+     <div class="stat"><b id="stMat">0</b><span>aprobadas</span></div>
+     <div class="stat"><b id="stProm">–</b><span>promedio</span></div>
+    </div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Este semestre <small id="semTxt"></small></h3>
+   <div id="semLista"></div>
+   <button class="btn sec full sm" data-ir="carrera" style="margin-top:6px">Ver toda la carrera</button>
+  </div>
+  <div class="card dia">
+   <h3>Término del día <button class="fav" id="diaFav">★</button></h3>
+   <div class="t" id="diaT"></div>
+   <p class="muted" id="diaD" style="margin-top:4px;line-height:1.5"></p>
+  </div>
+  <div class="card">
+   <h3>Próximo vencimiento <small id="vtoNit"></small></h3>
+   <div id="vtoUno"></div>
+   <button class="btn sec full sm" data-ir="calendario" style="margin-top:8px">Ver calendario tributario</button>
+  </div>
+ </section>
+
+ <!-- CARRERA -->
+ <section id="v-carrera" hidden>
+  <h2 class="sec">Mi carrera</h2>
+  <div class="card">
+   <div class="row"><div class="grow"><b id="carP" style="font-size:15px">0% completado</b><div class="muted" id="carSub"></div></div></div>
+   <div class="bar" style="margin-top:10px"><i id="carBar" style="width:0"></i></div>
+  </div>
+  <div class="tabs" id="semTabs"></div>
+  <input id="matBus" placeholder="Buscar materia o tema" style="margin-bottom:10px">
+  <div id="matLista"></div>
+ </section>
+
+ <!-- GLOSARIO -->
+ <section id="v-glosario" hidden>
+  <h2 class="sec">Glosario contable</h2>
+  <input id="gBus" placeholder="Buscar término o palabra" style="margin-bottom:10px">
+  <div class="tabs" id="gAreas"></div>
+  <div class="letras" id="gLetras"></div>
+  <div class="card" style="padding:6px 14px"><div id="gLista"></div></div>
+ </section>
+
+ <!-- CALENDARIO -->
+ <section id="v-calendario" hidden>
+  <h2 class="sec">Calendario tributario</h2>
+  <div class="card">
+   <label class="f" for="nit" style="margin-top:0">Último dígito del NIT de la empresa que quieres seguir</label>
+   <select id="nit"></select>
+   <p class="muted" style="margin-top:8px;font-size:12px">Puede ser el NIT de una empresa donde trabajas o haces práctica. Toca 📅 para pasarlo al calendario de tu celular.</p>
+  </div>
+  <div class="card"><h3>Vencimientos <small>DIAN</small></h3><div id="vtoLista"></div>
+   <p class="muted" style="font-size:11.5px;margin-top:8px">Fuente: Calendario Tributario 2026 de la DIAN. El calendario 2027 completo se carga cuando la DIAN lo publique. Verifica siempre en dian.gov.co.</p></div>
+  <div class="card"><h3>Valores del año</h3><table class="tbl" id="valTbl"></table></div>
+  <div class="card"><h3>Obligaciones principales</h3><table class="tbl" id="oblTbl"></table></div>
+ </section>
+
+ <!-- MÁS -->
+ <section id="v-mas" hidden>
+  <h2 class="sec">Más</h2>
+  <div class="card">
+   <h3>Mi perfil</h3>
+   <label class="f" for="pNom" style="margin-top:0">Nombre</label><input id="pNom">
+   <label class="f" for="pUni">Universidad</label><input id="pUni">
+   <label class="f" for="pSem">Semestre actual</label><select id="pSem"></select>
+   <button class="btn full" id="pGuardar" style="margin-top:14px">Guardar</button>
+  </div>
+  <div class="card">
+   <h3>Apariencia</h3>
+   <div class="seg" id="temaSeg"><button data-t="claro">☀️ Claro</button><button data-t="oscuro">🌙 Oscuro</button></div>
+  </div>
+  <div class="card">
+   <h3>Copia de seguridad</h3>
+   <p class="muted" style="margin-bottom:10px">Tu progreso se guarda en este celular. Haz una copia antes de cambiar de celular o borrar el navegador.</p>
+   <div class="row"><button class="btn sec grow sm" id="bkExp">⬇️ Descargar copia</button><button class="btn sec grow sm" id="bkImp">⬆️ Restaurar copia</button></div>
+   <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="card">
+   <h3>Ayuda</h3>
+   <button class="list-link" id="instalar">📲 Instalar en mi celular <span>›</span></button>
+   <a class="list-link" href="https://wa.me/573187179215?text=Hola%20LV%20Studio,%20tengo%20una%20pregunta%20sobre%20Contable%20LV" target="_blank" rel="noopener">💬 Soporte por WhatsApp <span>›</span></a>
+   <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
+   <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
+  </div>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia</p>
+ </section>
+</div>
+
+<nav class="bot"><div class="in">
+ <button data-ir="inicio" class="on"><i>🏠</i>Inicio</button>
+ <button data-ir="carrera"><i>🎓</i>Carrera</button>
+ <button data-ir="glosario"><i>📖</i>Glosario</button>
+ <button data-ir="calendario"><i>📅</i>Calendario</button>
+ <button data-ir="mas"><i>☰</i>Más</button>
+</div></nav>
+
+<div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var KEY = 'contablelv_v1';
+var UNIS = ['UNAD','Uniminuto','Areandina','Universidad Nacional','Universidad de Antioquia','Universidad del Valle','Universidad Central','Universidad Externado','Universidad Javeriana','Universidad Libre','Universidad Cooperativa','Politécnico Grancolombiano','Universidad Santo Tomás','Universidad de Cartagena','Universidad del Atlántico','Otra'];
+var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var MESL = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+var data;
+try { data = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { data = null; }
+if (!data) data = { nombre:'', uni:'', sem:1, tema:'claro', vistos:{}, estado:{}, nota:{}, fav:[], nit:'' };
+function guardar(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(function(){ e.classList.remove('show'); },1800); }
+function sinTilde(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
+
+var MATERIAS = []; PENSUM.forEach(function(s){ s.m.forEach(function(m){ m.sem = s.s; MATERIAS.push(m); }); });
+var TOTAL_TEMAS = MATERIAS.reduce(function(a,m){ return a + m.t.length; }, 0);
+function vistos(m){ return (data.vistos[m.id] || []).length; }
+function pctMat(m){ return Math.round(vistos(m) / m.t.length * 100); }
+
+/* ---------- Navegación ---------- */
+var vista = 'inicio';
+function ir(v){
+  vista = v;
+  ['inicio','carrera','glosario','calendario','mas'].forEach(function(x){ $('v-'+x).hidden = x !== v; });
+  document.querySelectorAll('nav.bot button').forEach(function(b){ b.classList.toggle('on', b.dataset.ir === v); });
+  pintar(); window.scrollTo(0,0);
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+
+function pintar(){
+  document.documentElement.dataset.tema = data.tema;
+  $('chipSem').textContent = 'Semestre ' + data.sem;
+  if (vista === 'inicio') pintarInicio();
+  if (vista === 'carrera') pintarCarrera();
+  if (vista === 'glosario') pintarGlosario();
+  if (vista === 'calendario') pintarCalendario();
+  if (vista === 'mas') pintarMas();
+}
+
+/* ---------- Progreso ---------- */
+function progreso(){
+  var v = 0, ap = 0, notas = [];
+  MATERIAS.forEach(function(m){ v += vistos(m); if (data.estado[m.id] === 'a') ap++; var n = parseFloat(data.nota[m.id]); if (!isNaN(n)) notas.push(n); });
+  return { pct: Math.round(v / TOTAL_TEMAS * 100), vistos: v, aprobadas: ap, prom: notas.length ? (notas.reduce(function(a,b){return a+b;},0)/notas.length).toFixed(1) : '–' };
+}
+
+function filaMateria(m){
+  var e = data.estado[m.id] || 'p', p = pctMat(m), ar = AREAS[m.a];
+  var et = {p:'Pendiente', c:'Cursando', a:'Aprobada'}[e];
+  return '<button class="mat" data-mat="'+m.id+'"><span class="dot" style="background:'+ar.c+'"></span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+ar.n+' · '+vistos(m)+'/'+m.t.length+' temas</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+e+'">'+et+'</span></button>';
+}
+
+/* ---------- Inicio ---------- */
+function pintarInicio(){
+  var pr = progreso();
+  $('hola').textContent = 'Hola' + (data.nombre ? ', ' + data.nombre : '') + ' 👋';
+  $('heroUni').textContent = 'Contaduría Pública' + (data.uni ? ' · ' + data.uni : '');
+  $('ringP').textContent = pr.pct + '%';
+  $('ringC').setAttribute('stroke-dashoffset', 289 - 289 * pr.pct / 100);
+  $('stTem').textContent = pr.vistos; $('stMat').textContent = pr.aprobadas; $('stProm').textContent = pr.prom;
+  var s = PENSUM[data.sem - 1];
+  $('semTxt').textContent = s.m.length + ' materias';
+  $('semLista').innerHTML = s.m.map(filaMateria).join('');
+  var t = terminoDia();
+  $('diaT').textContent = t[0]; $('diaD').textContent = t[1];
+  $('diaFav').classList.toggle('on', data.fav.indexOf(t[0]) > -1);
+  $('diaFav').onclick = function(){ alternarFav(t[0]); pintarInicio(); };
+  var lst = proximos();
+  $('vtoNit').textContent = data.nit !== '' ? 'NIT terminado en ' + data.nit : '';
+  if (data.nit === '') $('vtoUno').innerHTML = '<p class="muted">Elige el último dígito del NIT en el calendario para ver aquí la próxima fecha.</p>';
+  else { var f = lst.filter(function(x){ return x.dias >= 0; })[0]; $('vtoUno').innerHTML = f ? filaVto(f) : '<p class="muted">No hay vencimientos cargados. El calendario 2027 se carga cuando la DIAN lo publique.</p>'; }
+}
+function terminoDia(){
+  var d = new Date(), n = Math.floor((d - new Date(d.getFullYear(),0,0)) / 864e5) + d.getFullYear();
+  return GLOSARIO[n % GLOSARIO.length];
+}
+
+/* ---------- Carrera ---------- */
+var semVer = null;
+function pintarCarrera(){
+  if (semVer === null) semVer = data.sem;
+  var pr = progreso();
+  $('carP').textContent = pr.pct + '% completado';
+  $('carSub').textContent = pr.vistos + ' de ' + TOTAL_TEMAS + ' temas · ' + pr.aprobadas + ' de ' + MATERIAS.length + ' materias aprobadas';
+  $('carBar').style.width = pr.pct + '%';
+  $('semTabs').innerHTML = PENSUM.map(function(s){ return '<button class="tab'+(s.s===semVer?' on':'')+'" data-sem="'+s.s+'">'+s.s+'.º semestre</button>'; }).join('');
+  var q = sinTilde($('matBus').value.trim());
+  var lista = q ? MATERIAS.filter(function(m){ return sinTilde(m.n + ' ' + m.t.join(' ')).indexOf(q) > -1; }) : PENSUM[semVer-1].m;
+  $('matLista').innerHTML = lista.length ? (q ? lista.map(function(m){ return '<div class="muted" style="font-size:11px;margin:2px 0 4px">'+m.sem+'.º semestre</div>'+filaMateria(m); }).join('') : lista.map(filaMateria).join('')) : '<div class="empty">No encontramos esa materia. Prueba con otra palabra.</div>';
+}
+$('semTabs').addEventListener('click', function(e){ var b = e.target.closest('[data-sem]'); if (!b) return; semVer = +b.dataset.sem; $('matBus').value=''; pintarCarrera(); });
+$('matBus').addEventListener('input', pintarCarrera);
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-mat]'); if (b) abrirMateria(b.dataset.mat); });
+
+function abrirMateria(id){
+  var m = MATERIAS.filter(function(x){ return x.id === id; })[0], ar = AREAS[m.a];
+  var v = data.vistos[m.id] || [], e = data.estado[m.id] || 'p';
+  $('sheet').innerHTML =
+    '<div class="grab"></div><div class="row" style="align-items:flex-start"><div class="grow"><span class="tag" style="background:'+ar.c+'">'+ar.n+'</span> <span class="muted" style="font-size:12px">'+m.sem+'.º semestre</span><h2 style="font-size:20px;margin-top:6px;line-height:1.25">'+esc(m.n)+'</h2></div><button class="x" data-cerrar>×</button></div>'+
+    '<p class="muted" style="margin:8px 0 12px;line-height:1.5">'+esc(m.r)+'</p>'+
+    '<div class="card"><h3>Estado</h3><div class="seg" id="mEst"><button data-e="p" class="'+(e==='p'?'on':'')+'">Pendiente</button><button data-e="c" class="'+(e==='c'?'on':'')+'">Cursando</button><button data-e="a" class="'+(e==='a'?'on':'')+'">Aprobada</button></div>'+
+    '<label class="f" for="mNota">Nota final (0 a 5)</label><input id="mNota" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="Ej.: 4.2" value="'+(data.nota[m.id] !== undefined ? data.nota[m.id] : '')+'"></div>'+
+    '<div class="card"><h3>Temas <small id="mCnt">'+v.length+'/'+m.t.length+' vistos</small></h3><div class="bar" style="margin-bottom:6px"><i id="mBar" style="width:'+pctMat(m)+'%"></i></div>'+
+    m.t.map(function(t,i){ var on = v.indexOf(i) > -1; return '<button class="tema'+(on?' on':'')+'" data-t="'+i+'"><span class="ck">'+(on?'✓':'')+'</span><span>'+esc(t)+'</span></button>'; }).join('')+'</div>'+
+    '<div class="banner" style="margin-bottom:0">📚 Resúmenes completos, ejemplos y ejercicios de esta materia llegan en la fase 2.</div>';
+  $('sheetBg').hidden = false;
+  $('mEst').onclick = function(ev){ var b = ev.target.closest('[data-e]'); if (!b) return; data.estado[m.id] = b.dataset.e; guardar(); this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); pintar(); };
+  $('mNota').onchange = function(){ var n = parseFloat(this.value.replace(',','.')); if (isNaN(n)) { delete data.nota[m.id]; } else { n = Math.max(0, Math.min(5, n)); data.nota[m.id] = n; this.value = n; if (n >= 3 && data.estado[m.id] !== 'a') { data.estado[m.id]='a'; $('mEst').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.e==='a'); }); toast('¡Materia aprobada! 🎉'); } } guardar(); pintar(); };
+  $('sheet').querySelectorAll('.tema').forEach(function(b){ b.onclick = function(){
+    var i = +b.dataset.t, arr = data.vistos[m.id] || (data.vistos[m.id] = []), k = arr.indexOf(i);
+    if (k > -1) arr.splice(k,1); else arr.push(i);
+    var on = k === -1; b.classList.toggle('on', on); b.querySelector('.ck').textContent = on ? '✓' : '';
+    if (on && (data.estado[m.id]||'p') === 'p') { data.estado[m.id] = 'c'; $('mEst').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.e==='c'); }); }
+    guardar(); $('mCnt').textContent = arr.length+'/'+m.t.length+' vistos'; $('mBar').style.width = pctMat(m)+'%'; pintar();
+    if (on && arr.length === m.t.length) toast('¡Completaste todos los temas! 💪');
+  }; });
+}
+function cerrarSheet(){ $('sheetBg').hidden = true; }
+$('sheetBg').addEventListener('click', function(e){ if (e.target === this || e.target.closest('[data-cerrar]')) cerrarSheet(); });
+
+/* ---------- Glosario ---------- */
+var gArea = 'todo', gLetra = '';
+var GL = GLOSARIO.slice().sort(function(a,b){ return a[0].localeCompare(b[0],'es'); });
+function alternarFav(t){ var k = data.fav.indexOf(t); if (k > -1) data.fav.splice(k,1); else data.fav.push(t); guardar(); toast(k > -1 ? 'Quitado de favoritos' : 'Guardado en favoritos ⭐'); }
+function pintarGlosario(){
+  var areas = [['todo','Todos'],['fav','⭐ Favoritos']].concat(Object.keys(AREAS).filter(function(k){ return GLOSARIO.some(function(g){ return g[2]===k; }); }).map(function(k){ return [k, AREAS[k].n]; }));
+  $('gAreas').innerHTML = areas.map(function(a){ return '<button class="tab'+(gArea===a[0]?' on':'')+'" data-ga="'+a[0]+'">'+a[1]+'</button>'; }).join('');
+  var letras = []; GL.forEach(function(g){ var l = sinTilde(g[0][0]).toUpperCase(); if (letras.indexOf(l) < 0) letras.push(l); });
+  $('gLetras').innerHTML = letras.map(function(l){ return '<button class="'+(gLetra===l?'on':'')+'" data-gl="'+l+'">'+l+'</button>'; }).join('');
+  var q = sinTilde($('gBus').value.trim());
+  var lista = GL.filter(function(g){
+    if (gArea === 'fav' && data.fav.indexOf(g[0]) < 0) return false;
+    if (gArea !== 'todo' && gArea !== 'fav' && g[2] !== gArea) return false;
+    if (gLetra && sinTilde(g[0][0]).toUpperCase() !== gLetra) return false;
+    if (q && sinTilde(g[0] + ' ' + g[1]).indexOf(q) < 0) return false;
+    return true;
+  });
+  $('gLista').innerHTML = (lista.length ? '<div class="muted" style="font-size:12px;padding:8px 2px 0">'+lista.length+' término'+(lista.length===1?'':'s')+'</div>' : '') + (lista.length ? lista.map(function(g){
+    var ar = AREAS[g[2]];
+    return '<div class="term"><div class="row"><b class="grow">'+esc(g[0])+'</b><span class="tag" style="background:'+ar.c+'">'+ar.n+'</span><button class="fav'+(data.fav.indexOf(g[0])>-1?' on':'')+'" data-fav="'+esc(g[0])+'" aria-label="Favorito">★</button></div><p>'+esc(g[1])+'</p></div>';
+  }).join('') : '<div class="empty">'+(gArea==='fav' ? 'Aún no tienes favoritos. Toca ★ en un término para guardarlo.' : 'No encontramos ese término.')+'</div>');
+}
+$('gAreas').addEventListener('click', function(e){ var b = e.target.closest('[data-ga]'); if (!b) return; gArea = b.dataset.ga; pintarGlosario(); });
+$('gLetras').addEventListener('click', function(e){ var b = e.target.closest('[data-gl]'); if (!b) return; gLetra = gLetra === b.dataset.gl ? '' : b.dataset.gl; pintarGlosario(); });
+$('gBus').addEventListener('input', function(){ gLetra=''; pintarGlosario(); });
+$('gLista').addEventListener('click', function(e){ var b = e.target.closest('[data-fav]'); if (!b) return; alternarFav(b.dataset.fav); pintarGlosario(); });
+
+/* ---------- Calendario ---------- */
+function hoy0(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+function proximos(){
+  if (data.nit === '') return [];
+  var h = hoy0();
+  return CALENDARIO.map(function(c){
+    var p = c.ym.split('-'), f = new Date(+p[0], +p[1]-1, c.d[data.nit]);
+    return { c:c, f:f, dias: Math.round((f - h) / 864e5) };
+  }).sort(function(a,b){ return a.f - b.f; });
+}
+function filaVto(x){
+  var d = x.dias, txt = d < 0 ? 'Venció' : d === 0 ? '¡Hoy!' : d === 1 ? 'Mañana' : 'En ' + d + ' días';
+  return '<div class="vto'+(d<0?' pas':'')+'"><div class="fecha"><b>'+x.f.getDate()+'</b><span>'+MESES[x.f.getMonth()]+' '+String(x.f.getFullYear()).slice(2)+'</span></div><div class="grow"><b style="font-size:14px">'+esc(x.c.o)+'</b><div class="muted" style="font-size:12px">'+esc(x.c.p)+' · Formulario '+x.c.f+'</div></div><span class="dias'+(d>7?' ok':'')+'">'+txt+'</span>'+(d>=0?'<button class="fav" style="color:var(--acc);font-size:18px" data-ics="'+CALENDARIO.indexOf(x.c)+'" aria-label="Agregar al calendario">📅</button>':'')+'</div>';
+}
+function pintarCalendario(){
+  if (!$('nit').options.length) $('nit').innerHTML = '<option value="">Elige el dígito</option>' + [1,2,3,4,5,6,7,8,9,0].map(function(n){ return '<option value="'+n+'">Termina en '+n+'</option>'; }).join('');
+  $('nit').value = data.nit;
+  var l = proximos();
+  $('vtoLista').innerHTML = data.nit === '' ? '<p class="muted">Elige el último dígito del NIT para ver las fechas.</p>' : l.map(filaVto).join('');
+  $('valTbl').innerHTML = VALORES.map(function(v){ return '<tr><td>'+esc(v[0])+'</td><td><b>'+esc(v[1])+'</b><div class="muted" style="font-size:11px">'+esc(v[2])+'</div></td></tr>'; }).join('');
+  $('oblTbl').innerHTML = OBLIGACIONES.map(function(o){ return '<tr><td>'+esc(o[0])+'<div class="muted" style="font-size:11px;font-weight:400">'+esc(o[1])+'</div></td><td class="muted">'+esc(o[2])+'</td></tr>'; }).join('');
+}
+$('nit').addEventListener('change', function(){ data.nit = this.value; guardar(); pintarCalendario(); });
+$('vtoLista').addEventListener('click', function(e){ var b = e.target.closest('[data-ics]'); if (b) descargarIcs(CALENDARIO[+b.dataset.ics]); });
+function descargarIcs(c){
+  var p = c.ym.split('-'), d = String(c.d[data.nit]).padStart(2,'0'), ymd = p[0] + p[1] + d;
+  var fin = new Date(+p[0], +p[1]-1, +d + 1), ymd2 = fin.getFullYear() + String(fin.getMonth()+1).padStart(2,'0') + String(fin.getDate()).padStart(2,'0');
+  var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LV Studio//Contable LV//ES','BEGIN:VEVENT','UID:clv-'+ymd+'-'+c.f+'-'+data.nit+'@lvstudio','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART;VALUE=DATE:'+ymd,'DTEND;VALUE=DATE:'+ymd2,'SUMMARY:Vence '+c.o+' (F. '+c.f+')','DESCRIPTION:'+c.p+' · NIT terminado en '+data.nit+'. Verifica en dian.gov.co','BEGIN:VALARM','TRIGGER:-P2D','ACTION:DISPLAY','DESCRIPTION:Vence '+c.o,'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'})); a.download = 'vencimiento-'+c.f+'-'+ymd+'.ics'; document.body.appendChild(a); a.click(); a.remove();
+  toast('Abre el archivo para agregarlo a tu calendario');
+}
+
+/* ---------- Más ---------- */
+function opcionesSem(sel){ sel.innerHTML = PENSUM.map(function(s){ return '<option value="'+s.s+'">'+s.s+'.º semestre</option>'; }).join(''); }
+function pintarMas(){
+  $('pNom').value = data.nombre; $('pUni').value = data.uni; if (!$('pSem').options.length) opcionesSem($('pSem')); $('pSem').value = data.sem;
+  $('temaSeg').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === data.tema); });
+}
+$('pGuardar').onclick = function(){ data.nombre = $('pNom').value.trim(); data.uni = $('pUni').value.trim(); data.sem = +$('pSem').value; semVer = data.sem; guardar(); pintar(); toast('Perfil guardado'); };
+$('temaSeg').onclick = function(e){ var b = e.target.closest('[data-t]'); if (!b) return; data.tema = b.dataset.t; guardar(); pintar(); };
+$('bkExp').onclick = function(){
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({app:'contablelv', v:1, fecha:new Date().toISOString(), data:data}, null, 1)], {type:'application/json'}));
+  a.download = 'contable-lv-copia-' + new Date().toISOString().slice(0,10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Copia descargada');
+};
+$('bkImp').onclick = function(){ $('bkFile').click(); };
+$('bkFile').onchange = function(){
+  var f = this.files[0]; if (!f) return; var r = new FileReader();
+  r.onload = function(){ try { var j = JSON.parse(r.result); if (j.app !== 'contablelv' || !j.data) throw 0; data = Object.assign({ vistos:{}, estado:{}, nota:{}, fav:[] }, j.data); guardar(); pintar(); toast('Copia restaurada ✓'); } catch (e) { toast('Ese archivo no es una copia de Contable LV'); } };
+  r.readAsText(f); this.value = '';
+};
+$('borrar').onclick = function(){ if (confirm('¿Borrar todo tu progreso, notas y favoritos? Esto no se puede deshacer.')) { var t = data.tema; data = { nombre:data.nombre, uni:data.uni, sem:data.sem, tema:t, vistos:{}, estado:{}, nota:{}, fav:[], nit:'' }; guardar(); pintar(); toast('Progreso borrado'); } };
+$('instalar').onclick = function(){
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('sheet').innerHTML = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">Instalar Contable LV</h2><button class="x" data-cerrar>×</button></div><div class="card" style="margin-top:12px"><p style="font-size:14px;line-height:1.7">'+(ios ? '1. Abre esta página en <b>Safari</b>.<br>2. Toca el botón <b>Compartir</b> (cuadro con flecha).<br>3. Elige <b>«Agregar a inicio»</b>.' : '1. Abre esta página en <b>Chrome</b>.<br>2. Toca el menú <b>⋮</b> arriba a la derecha.<br>3. Elige <b>«Instalar app»</b> o «Agregar a pantalla principal».')+'</p></div><p class="muted">Después la abres desde el ícono, como cualquier app, y funciona sin internet.</p>';
+  $('sheetBg').hidden = false;
+};
+
+/* ---------- Bienvenida ---------- */
+function iniciar(){
+  if (data.nombre || data.uni) { pintar(); return; }
+  $('obUni').innerHTML = '<option value="">Elige tu universidad</option>' + UNIS.map(function(u){ return '<option>'+u+'</option>'; }).join('');
+  opcionesSem($('obSem'));
+  $('obUni').onchange = function(){ $('obUniOtra').hidden = this.value !== 'Otra'; };
+  $('ob').hidden = false;
+  $('obOk').onclick = function(){
+    var u = $('obUni').value === 'Otra' ? $('obUniOtra').value.trim() : $('obUni').value;
+    data.nombre = $('obNom').value.trim() || 'Estudiante'; data.uni = u; data.sem = +$('obSem').value; semVer = data.sem;
+    guardar(); $('ob').hidden = true; pintar(); toast('¡Bienvenido a Contable LV!');
+  };
+}
+iniciar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
