@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.18</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.19</p>
  </section>
 </div>
 
@@ -617,7 +617,7 @@ function pintarEmpresa(){
       if (BLOQUEO_MESES && aviso) return '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 '+esc(m.n)+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">'+esc(m.t)+'. Se desbloquea al terminar el '+esc(prev.n.split(' · ')[0].toLowerCase())+'.</p></div>';
       return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones'+esc(aviso)+'</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
     }).join('')+
-    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 9 · Septiembre 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">Entra un nuevo socio: aumento de capital y reforma de la sociedad. Llega en una próxima actualización.</p></div>';
+    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 10 · Octubre 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">¿Abrir una segunda tienda? Evaluación del proyecto con VPN y TIR. Llega en una próxima actualización.</p></div>';
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-mes]'); if (b) abrirMes(b.dataset.mes); });
 function mesDe(mid){ return EMPRESA.meses.filter(function(m){ return m.id === mid; })[0]; }

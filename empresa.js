@@ -13,7 +13,8 @@ var CUENTAS = {
  '4120':'Industrias manufactureras (ventas)', '5315':'Gastos extraordinarios (multas y sanciones)',
  '1540':'Flota y equipo de transporte', '2125':'Obligaciones por arrendamiento financiero (leasing)',
  '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera',
- '1365':'Cuentas por cobrar a trabajadores', '5195':'Gastos diversos (caja menor)', '6120':'Costo de ventas: industria manufacturera',
+ '1365':'Cuentas por cobrar a trabajadores', '5195':'Gastos diversos (caja menor)',
+ '3205':'Prima en colocación de acciones', '5140':'Gastos legales', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -203,6 +204,32 @@ var EMPRESA = {
     {tipo:'form', d:'Conciliación bancaria de agosto: el saldo de bancos en libros es $63.170.795 y el extracto muestra $62.935.795. La diferencia se debe a un GMF de $210.000 y comisiones de $25.000 que el banco cobró y aún no están en libros.', h:'Saldo en libros ajustado = saldo en libros − GMF − comisiones. Debe ser igual al saldo del extracto.', campos:[['Saldo en libros',63170795],['(−) GMF no registrado',210000],['(−) Comisiones no registradas',25000],['Saldo en libros ajustado',62935795],['Saldo según extracto',62935795],['Diferencia',0]]},
     {d:'Se registran el GMF ($210.000) y las comisiones ($25.000) que aparecieron en el extracto de agosto.', l:[['D','5115',210000],['D','5305',25000],['C','1110',235000]], h:'Igual que en el mes 3: GMF como impuesto y comisiones como gasto financiero.'}
    ]}
+  ,
+  {id:'m9', n:'Mes 9 · Septiembre 2026', t:'Nueva socia, reforma e IVA del segundo cuatrimestre', sem:'Semestres 2, 4 y 6', nota:'El capital de Café Montaña SAS está dividido en 3.000 acciones de valor nominal $10.000.',
+   ops:[
+    {tipo:'form', d:'Prepara la declaración de IVA del cuatrimestre mayo – agosto. Ventas gravadas al 5 %: mayo $2.500.000, junio $66.000.000, julio $5.000.000 y agosto $55.000.000. Ventas gravadas al 19 %: mayo $7.000.000. En el periodo no hubo compras con IVA.', h:'IVA generado = ventas × tarifa. Sin compras con IVA, no hay IVA descontable.',
+     campos:[['Ventas gravadas al 5 %',128500000],['Ventas gravadas al 19 %',7000000],['IVA generado al 5 %',6425000],['IVA generado al 19 %',1330000],['Total IVA generado',7755000],['IVA descontable',0],['Saldo a pagar',7755000]]},
+    {d:'Se paga la declaración de IVA de mayo – agosto: $7.755.000.', l:[['D','2408',7755000],['C','1110',7755000]], h:'Se cancela el IVA por pagar.'},
+    {d:'Se declara y paga a tiempo la retención de agosto: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Sin sanción.'},
+    {tipo:'form', d:'Sofía entra como nueva accionista: suscribe y paga 1.000 acciones de valor nominal $10.000 a un precio de $15.000 cada una. Calcula el aporte y su participación.', h:'Capital = acciones × valor nominal. Prima = acciones × (precio − valor nominal). Participación = acciones de Sofía ÷ total de acciones.',
+     campos:[['Acciones suscritas (unidades)',1000],['Aumento del capital',10000000],['Prima en colocación de acciones',5000000],['Total pagado por Sofía',15000000],['Total de acciones después (unidades)',4000],['Participación de Sofía (%)',25,0]]},
+    {d:'Sofía consigna $15.000.000 por sus acciones.', l:[['D','1110',15000000],['C','3105',10000000],['C','3205',5000000]], h:'El valor nominal va al capital y lo que paga por encima va a la prima en colocación de acciones, que también es patrimonio.'},
+    {d:'La asamblea aprueba la reforma de los estatutos. Se pagan $120.000 por impuesto de registro y derechos de inscripción en la Cámara de Comercio.', l:[['D','5140',120000],['C','1110',120000]], h:'La reforma no cambia el capital por sí sola; el registro es un gasto legal.'},
+    {d:'Se compra café verde a crédito por $18.750.000 para la orden OP-04 (2.500 bolsas).', l:[['D','1405',18750000],['C','2205',18750000]], h:'Materia prima a crédito.'},
+    {d:'Se envía la materia prima a producción.', l:[['D','1410',18750000],['C','1405',18750000]], h:'Materia prima a productos en proceso.'},
+    {d:'Mano de obra directa de la orden OP-04: $3.500.000 por pagar.', l:[['D','1410',3500000],['C','2505',3500000]], h:'MOD a productos en proceso.'},
+    {d:'CIF de la orden OP-04: $2.650.000 pagados por el banco y depreciación de la máquina $100.000.', l:[['D','1410',2750000],['C','1110',2650000],['C','1592',100000]], h:'Costo total: 18.750.000 + 3.500.000 + 2.750.000 = 25.000.000 → $10.000 por bolsa.'},
+    {d:'Se terminan las 2.500 bolsas de la orden OP-04.', l:[['D','1430',25000000],['C','1410',25000000]], h:'A productos terminados.'},
+    {d:'Se entregan al supermercado 3.000 bolsas (500 de agosto y 2.500 de septiembre) a $22.000 más IVA del 5 %, con retención del 2,5 %.', l:[['D','1305',67650000],['D','1355',1650000],['C','4120',66000000],['C','2408',3300000]], h:'Igual que la venta de junio.'},
+    {d:'Costo de las 3.000 bolsas vendidas.', l:[['D','6120',30000000],['C','1430',30000000]], h:'Todas cuestan $10.000: 3.000 × 10.000.'},
+    {d:'El supermercado paga la factura: $67.650.000.', l:[['D','1110',67650000],['C','1305',67650000]], h:'Se cancela la cuenta por cobrar.'},
+    {d:'Se paga al proveedor ($18.750.000) y a los tostadores ($3.500.000).', l:[['D','2205',18750000],['D','2505',3500000],['C','1110',22250000]], h:'Un solo pago para las dos deudas.'},
+    {d:'Se paga el tercer canon del leasing: $1.762.500. Saldo de la deuda: $58.262.063.', l:[['D','5305',873931],['D','2125',888569],['C','1110',1762500]], h:'Interés = 58.262.063 × 1,5 % = 873.931. Abono = 1.762.500 − 873.931.'},
+    {d:'Se paga el arriendo de septiembre: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
+    {d:'Se causa y se paga la nómina administrativa de septiembre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en agosto.'},
+    {d:'Gasto de seguro de septiembre y depreciación del equipo de oficina y del vehículo.', l:[['D','5130',200000],['D','5160',1100000],['C','1705',200000],['C','1592',1100000]], h:'Igual que en agosto.'}
+   ]}
+
 
 
 
