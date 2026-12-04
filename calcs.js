@@ -1,6 +1,6 @@
 // Calculadoras · Contable LV (valores 2026)
 var V26 = { uvt:52374, sm:1750905, aux:249095 };
-var BLOQUEO_MESES = false; // poner en true para que cada mes se abra solo al terminar el anterior
+var BLOQUEO_MESES = true; // poner en true para que cada mes se abra solo al terminar el anterior
 
 var RETE = [ // concepto, base mínima (UVT), tarifa declarante, tarifa no declarante, nota
  ['Compras generales', 10, 0.025, 0.035, ''],
