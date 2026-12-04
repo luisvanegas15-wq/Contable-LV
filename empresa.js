@@ -10,12 +10,15 @@ var CUENTAS = {
  '1520':'Maquinaria y equipo', '1705':'Gastos pagados por anticipado', '2105':'Obligaciones financieras (bancos)',
  '5115':'Impuestos (GMF, ICA y otros)', '5130':'Seguros', '5305':'Gastos financieros',
  '1405':'Materias primas', '1410':'Productos en proceso', '1430':'Productos terminados',
- '4120':'Industrias manufactureras (ventas)', '5315':'Gastos extraordinarios (multas y sanciones)', '6120':'Costo de ventas: industria manufacturera',
+ '4120':'Industrias manufactureras (ventas)', '5315':'Gastos extraordinarios (multas y sanciones)',
+ '1540':'Flota y equipo de transporte', '2125':'Obligaciones por arrendamiento financiero (leasing)',
+ '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
 // Naturaleza por clase: 1, 5 y 6 débito; 2, 3 y 4 crédito (1592 es crédito aunque sea de clase 1)
-function naturaleza(c){ return c === '1592' || '234'.indexOf(c[0]) > -1 ? 'C' : 'D'; }
+function esContra(c){ return c === '1592' || c === '1399'; }
+function naturaleza(c){ return esContra(c) || '234'.indexOf(c[0]) > -1 ? 'C' : 'D'; }
 
 
 // ---------- Nómina de febrero (valores 2026) ----------
@@ -154,6 +157,25 @@ var EMPRESA = {
     {tipo:'form', d:'Análisis financiero del primer semestre. Abre «📊 Ver cómo van los libros» (abajo) y con los estados acumulados a junio calcula los indicadores. Para este ejercicio, todo el pasivo se considera de corto plazo. Escribe los porcentajes como número entero.', h:'Utilidad bruta = ingresos − costo de ventas. Margen bruto = utilidad bruta ÷ ingresos. Margen neto = utilidad ÷ ingresos. Capital de trabajo = activo corriente − pasivo corriente. Endeudamiento = pasivo ÷ activo.',
      campos:[['Ingresos del semestre',122500000],['Costo de ventas',62100000],['Utilidad bruta',60400000],['Gastos del semestre',48224920],['Utilidad del semestre',12175080],['Margen bruto (%)',49,1],['Margen neto (%)',10,1],['Activo corriente',62299375],['Capital de trabajo',25175080],['Endeudamiento (%)',47,1]]}
    ]}
+  ,
+  {id:'m7', n:'Mes 7 · Julio 2026', t:'Leasing, deterioro de cartera y presupuesto', sem:'Semestres 5 a 7', nota:'Café Montaña aplica NIIF para Pymes (Grupo 2). Para simplificar, el leasing no lleva IVA.',
+   ops:[
+    {d:'Café Montaña toma en leasing financiero un vehículo de reparto. El valor presente de los cánones es igual a su valor razonable: $60.000.000. Plazo 48 meses, tasa 1,5 % mensual, con opción de compra al final.', l:[['D','1540',60000000],['C','2125',60000000]], h:'En un arrendamiento financiero se reconocen el activo y el pasivo por el valor presente de los pagos (sección 20 de NIIF para Pymes).'},
+    {tipo:'form', d:'Calcula la primera fila de la tabla de amortización del leasing: cuota fija = 60.000.000 × 0,015 ÷ (1 − 1,015⁻⁴⁸).', h:'Interés = saldo × 1,5 %. Abono a capital = cuota − interés. Saldo nuevo = saldo − abono.',
+     campos:[['Cuota fija mensual',1762500],['Interés del mes 1',900000],['Abono a capital',862500],['Saldo después de la cuota',59137500]]},
+    {d:'Se paga el primer canon del leasing por $1.762.500.', l:[['D','5305',900000],['D','2125',862500],['C','1110',1762500]], h:'El interés es gasto financiero y el abono disminuye la obligación por leasing.'},
+    {d:'Depreciación de julio del vehículo: se espera ejercer la opción de compra, así que se deprecia en su vida útil de 5 años.', l:[['D','5160',1000000],['C','1592',1000000]], h:'60.000.000 ÷ 5 años ÷ 12 meses = $1.000.000.'},
+    {d:'Se venden a crédito a la Tienda La Esquina las 200 bolsas que quedaban, a $25.000 más IVA del 5 %. Es persona natural y no practica retención.', l:[['D','1305',5250000],['C','4120',5000000],['C','2408',250000]], h:'200 × 25.000 = 5.000.000 más 250.000 de IVA.'},
+    {d:'Costo de las 200 bolsas vendidas.', l:[['D','6120',2000000],['C','1430',2000000]], h:'200 × $10.000.'},
+    {d:'A fin de mes se sabe que la Tienda La Esquina entró en proceso de reorganización. Se estima que solo se recuperará la mitad de lo que debe: se reconoce un deterioro del 50 % ($2.625.000).', l:[['D','5199',2625000],['C','1399',2625000]], h:'El deterioro es un gasto y se registra en una cuenta que resta a las cuentas por cobrar, sin borrar la deuda del cliente.'},
+    {d:'Se declara y paga a tiempo la retención de junio: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Sin sanción.'},
+    {d:'Se paga el arriendo de julio: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
+    {d:'Se causa y se paga la nómina administrativa de julio.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en junio.'},
+    {d:'Gasto de seguro de julio y depreciación del equipo de oficina y de la máquina (en julio no hubo producción).', l:[['D','5130',200000],['D','5160',200000],['C','1705',200000],['C','1592',200000]], h:'Seguro 200.000 y depreciación 100.000 + 100.000.'},
+    {tipo:'form', d:'Presupuesto del segundo semestre: el supermercado renovó el contrato. Se esperan ventas de 15.000 bolsas a $22.000, se quiere terminar con 1.000 bolsas en inventario y hoy no queda ninguna. El costo estándar es $10.000 por bolsa.', h:'Unidades a producir = ventas + inventario final deseado − inventario inicial. Ingresos = unidades vendidas × precio. Costo de ventas = unidades vendidas × costo estándar.',
+     campos:[['Ventas presupuestadas (unidades)',15000],['Inventario final deseado (unidades)',1000],['Inventario inicial (unidades)',0],['Unidades a producir',16000],['Ingresos presupuestados',330000000],['Costo de producción presupuestado',160000000],['Costo de ventas presupuestado',150000000],['Utilidad bruta presupuestada',180000000]]}
+   ]}
+
 
 
 

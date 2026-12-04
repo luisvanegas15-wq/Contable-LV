@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.16</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.17</p>
  </section>
 </div>
 
@@ -617,7 +617,7 @@ function pintarEmpresa(){
       if (BLOQUEO_MESES && aviso) return '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 '+esc(m.n)+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">'+esc(m.t)+'. Se desbloquea al terminar el '+esc(prev.n.split(' · ')[0].toLowerCase())+'.</p></div>';
       return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones'+esc(aviso)+'</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
     }).join('')+
-    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 7 · Julio 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">NIIF: arrendamiento (NIIF 16), deterioro de cartera y presupuesto del segundo semestre. Llega en una próxima actualización.</p></div>';
+    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 8 · Agosto 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">Control interno y auditoría: arqueo de caja, conciliación y hallazgos. Llega en una próxima actualización.</p></div>';
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-mes]'); if (b) abrirMes(b.dataset.mes); });
 function mesDe(mid){ return EMPRESA.meses.filter(function(m){ return m.id === mid; })[0]; }
@@ -672,7 +672,7 @@ function abrirReportes(mid){
   var m = mesDe(mid), hs = hechas(mid), mov = movAcum(mid, true);
   var cods = Object.keys(mov).sort(), td = 0, tc = 0, g = {};
   function saldo(c){ return naturaleza(c)==='D' ? mov[c].d - mov[c].c : mov[c].c - mov[c].d; }
-  cods.forEach(function(c){ var k = c[0]; g[k] = (g[k]||0) + (c==='1592' ? -(mov[c].c - mov[c].d) : saldo(c)); });
+  cods.forEach(function(c){ var k = c[0]; g[k] = (g[k]||0) + (esContra(c) ? -(mov[c].c - mov[c].d) : saldo(c)); });
   var ing = g['4']||0, cos = g['6']||0, gas = g['5']||0, util = ing - cos - gas;
   var act = g['1']||0, pas = g['2']||0, pat = g['3']||0;
   var bal = cods.map(function(c){ var sd = Math.max(mov[c].d-mov[c].c,0), sc = Math.max(mov[c].c-mov[c].d,0); td += sd; tc += sc; return '<tr><td>'+esc(nomCta(c))+'</td><td class="v">'+(sd?pesos(sd):'')+'</td><td class="v">'+(sc?pesos(sc):'')+'</td></tr>'; }).join('');
@@ -775,9 +775,9 @@ function informes(mid){
   er.push({l:'Total gastos', v:gas, t:1});
   var util = ing - cos - gas; er.push({l:'Utilidad del ejercicio', v:util, t:1});
   var ac = 0, anc = 0, pas = 0, pat = 0;
-  esf.push({h:'Activo corriente'}); cl(function(c){ return /^1[1-4]|^17/.test(c); }).forEach(function(c){ ac += sal(c); esf.push({l:CUENTAS[c], v:sal(c)}); });
+  esf.push({h:'Activo corriente'}); cl(function(c){ return /^1[1-4]|^17/.test(c); }).forEach(function(c){ var v = sal(c); if (esContra(c)) { ac -= v; esf.push({l:'(−) '+CUENTAS[c], v:v}); } else { ac += v; esf.push({l:CUENTAS[c], v:v}); } });
   esf.push({l:'Total activo corriente', v:ac, t:1});
-  esf.push({h:'Activo no corriente'}); cl(function(c){ return /^1[5-6]|^1[89]/.test(c); }).forEach(function(c){ var v = sal(c); if (c==='1592') { anc -= v; esf.push({l:'(−) '+CUENTAS[c], v:v}); } else { anc += v; esf.push({l:CUENTAS[c], v:v}); } });
+  esf.push({h:'Activo no corriente'}); cl(function(c){ return /^1[5-6]|^1[89]/.test(c); }).forEach(function(c){ var v = sal(c); if (esContra(c)) { anc -= v; esf.push({l:'(−) '+CUENTAS[c], v:v}); } else { anc += v; esf.push({l:CUENTAS[c], v:v}); } });
   esf.push({l:'Total activo no corriente', v:anc, t:1});
   esf.push({l:'TOTAL ACTIVO', v:ac+anc, t:1});
   esf.push({h:'Pasivo'}); cl(function(c){ return c[0]==='2'; }).forEach(function(c){ pas += sal(c); esf.push({l:CUENTAS[c], v:sal(c)}); });
