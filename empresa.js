@@ -14,7 +14,8 @@ var CUENTAS = {
  '1540':'Flota y equipo de transporte', '2125':'Obligaciones por arrendamiento financiero (leasing)',
  '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera',
  '1365':'Cuentas por cobrar a trabajadores', '5195':'Gastos diversos (caja menor)',
- '3205':'Prima en colocación de acciones', '5140':'Gastos legales', '6120':'Costo de ventas: industria manufacturera',
+ '3205':'Prima en colocación de acciones', '5140':'Gastos legales',
+ '1225':'Inversiones en CDT', '4210':'Ingresos financieros', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -229,6 +230,26 @@ var EMPRESA = {
     {d:'Se causa y se paga la nómina administrativa de septiembre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en agosto.'},
     {d:'Gasto de seguro de septiembre y depreciación del equipo de oficina y del vehículo.', l:[['D','5130',200000],['D','5160',1100000],['C','1705',200000],['C','1592',1100000]], h:'Igual que en agosto.'}
    ]}
+  ,
+  {id:'m10', n:'Mes 10 · Octubre 2026', t:'¿Abrir una segunda tienda? VPN y TIR', sem:'Semestres 2, 6 y 9', nota:'Los socios piden al contador evaluar el proyecto antes de invertir.',
+   ops:[
+    {tipo:'form', d:'Evalúa el proyecto de la segunda tienda: inversión inicial de $40.000.000 y flujos de caja de $12, $14, $16, $18 y $20 millones en los años 1 a 5. La tasa de oportunidad de los socios es 15 % anual. Usa la calculadora o la plantilla de Excel si la necesitas. Escribe la TIR como número entero.', h:'Valor presente = suma de cada flujo ÷ (1,15)^año. VPN = valor presente − inversión. La TIR es la tasa que hace el VPN igual a cero. Periodo de recuperación: con los flujos acumulados, la inversión se recupera en el año 3 (12 + 14 = 26; faltan 14 de los 16 del año 3).',
+     campos:[['Valor presente de los flujos',51776147,1000],['VPN',11776147,1000],['TIR (%)',26,1],['Periodo de recuperación en años (unidades, entero)',3,0]]},
+    {d:'Como el VPN es positivo y la TIR (25,75 %) supera la tasa de oportunidad (15 %), los socios aprueban el proyecto. Se compran de contado equipos y muebles para la nueva tienda por $25.000.000, con retención por compras del 2,5 %.', l:[['D','1524',25000000],['C','2365',625000],['C','1110',24375000]], h:'Aumenta la propiedad, planta y equipo; al crédito, la retención por pagar y lo que sale del banco.'},
+    {d:'Mientras se adecúa el local, se invierten $30.000.000 en un CDT a 90 días.', l:[['D','1225',30000000],['C','1110',30000000]], h:'El dinero pasa del banco a una inversión de corto plazo.'},
+    {d:'Se compra café verde a crédito por $18.750.000 para la orden OP-05 (2.500 bolsas).', l:[['D','1405',18750000],['C','2205',18750000]], h:'Materia prima a crédito.'},
+    {d:'Se envía la materia prima a producción, con mano de obra directa de $3.500.000 por pagar y CIF de $2.650.000 pagados por el banco más $100.000 de depreciación de la máquina.', l:[['D','1410',25000000],['C','1405',18750000],['C','2505',3500000],['C','1110',2650000],['C','1592',100000]], h:'Todo se acumula en productos en proceso: 18.750.000 + 3.500.000 + 2.750.000 = 25.000.000.'},
+    {d:'Se terminan las 2.500 bolsas de la orden OP-05.', l:[['D','1430',25000000],['C','1410',25000000]], h:'A productos terminados, a $10.000 por bolsa.'},
+    {d:'Se entregan al supermercado las 2.500 bolsas a $22.000 más IVA del 5 %, con retención del 2,5 %.', l:[['D','1305',56375000],['D','1355',1375000],['C','4120',55000000],['C','2408',2750000]], h:'Igual que la venta de agosto.'},
+    {d:'Costo de las 2.500 bolsas vendidas.', l:[['D','6120',25000000],['C','1430',25000000]], h:'2.500 × $10.000.'},
+    {d:'El supermercado paga y la empresa le paga al proveedor y a los tostadores.', l:[['D','1110',56375000],['D','2205',18750000],['D','2505',3500000],['C','1305',56375000],['C','1110',22250000]], h:'Entra el cobro del supermercado y salen los pagos. Puedes registrar el banco en dos líneas: una al débito y otra al crédito.'},
+    {d:'Se declara y paga a tiempo la retención de septiembre: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Sin sanción.'},
+    {d:'Se paga el cuarto canon del leasing: $1.762.500. Saldo de la deuda: $57.373.494.', l:[['D','5305',860602],['D','2125',901898],['C','1110',1762500]], h:'Interés = 57.373.494 × 1,5 % = 860.602. Abono = 1.762.500 − 860.602.'},
+    {d:'Se paga el arriendo de octubre: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
+    {d:'Se causa y se paga la nómina administrativa de octubre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en septiembre.'},
+    {d:'Gasto de seguro de octubre y depreciación del mes: oficina $100.000, vehículo $1.000.000 y equipos de la nueva tienda $208.333 (25.000.000 ÷ 10 años ÷ 12).', l:[['D','5130',200000],['D','5160',1308333],['C','1705',200000],['C','1592',1308333]], h:'Depreciación total del mes: 100.000 + 1.000.000 + 208.333.'}
+   ]}
+
 
 
 
