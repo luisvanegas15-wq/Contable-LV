@@ -15,7 +15,7 @@ var CUENTAS = {
  '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera',
  '1365':'Cuentas por cobrar a trabajadores', '5195':'Gastos diversos (caja menor)',
  '3205':'Prima en colocación de acciones', '5140':'Gastos legales',
- '1225':'Inversiones en CDT', '4210':'Ingresos financieros', '6120':'Costo de ventas: industria manufacturera',
+ '1225':'Inversiones en CDT', '4210':'Ingresos financieros', '5110':'Honorarios', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -179,7 +179,7 @@ var EMPRESA = {
      campos:[['Ventas presupuestadas (unidades)',15000],['Inventario final deseado (unidades)',1000],['Inventario inicial (unidades)',0],['Unidades a producir',16000],['Ingresos presupuestados',330000000],['Costo de producción presupuestado',160000000],['Costo de ventas presupuestado',150000000],['Utilidad bruta presupuestada',180000000]]}
    ]}
   ,
-  {id:'m8', n:'Mes 8 · Agosto 2026', t:'Control interno y auditoría', sem:'Semestres 6 a 8', nota:'Además de la producción del mes, el revisor fiscal hace pruebas de control: arqueo de caja menor, revisión del libro diario y conciliación bancaria.',
+  {id:'m8', n:'Mes 8 · Agosto 2026', t:'Control interno y auditoría', sem:'Semestres 6 a 8', nota:'Además de la producción del mes, el contador hace pruebas de control interno: arqueo de caja menor, revisión del libro diario y conciliación bancaria.',
    ops:[
     {d:'Se compra café verde a crédito por $22.500.000 para la orden OP-03 (3.000 bolsas).', l:[['D','1405',22500000],['C','2205',22500000]], h:'Materia prima a crédito.'},
     {d:'Se envía toda la materia prima a producción.', l:[['D','1410',22500000],['C','1405',22500000]], h:'Materia prima a productos en proceso.'},
@@ -191,12 +191,12 @@ var EMPRESA = {
     {d:'El supermercado paga la factura: $56.375.000.', l:[['D','1110',56375000],['C','1305',56375000]], h:'Se cancela la cuenta por cobrar.'},
     {d:'Se paga al proveedor de café verde ($22.500.000) y a los tostadores ($4.200.000).', l:[['D','2205',22500000],['D','2505',4200000],['C','1110',26700000]], h:'Dos deudas se cancelan con un solo pago del banco.'},
     {d:'Se crea una caja menor de $500.000 para gastos pequeños, con un retiro del banco.', l:[['D','1105',500000],['C','1110',500000]], h:'El dinero pasa del banco a la caja.'},
-    {tipo:'form', d:'Arqueo sorpresa de la caja menor: el fondo es de $500.000, hay recibos de gastos (taxis y papelería) por $180.000 y el revisor fiscal cuenta $300.000 en efectivo.', h:'Efectivo que debería haber = fondo − gastos soportados. Faltante = lo que debería haber − lo contado.',
+    {tipo:'form', d:'Arqueo sorpresa de la caja menor: el fondo es de $500.000, hay recibos de gastos (taxis y papelería) por $180.000 y el contador cuenta $300.000 en efectivo.', h:'Efectivo que debería haber = fondo − gastos soportados. Faltante = lo que debería haber − lo contado.',
      campos:[['Fondo de caja menor',500000],['Gastos con soporte',180000],['Efectivo que debería haber',320000],['Efectivo contado',300000],['Faltante',20000]]},
     {d:'Se reembolsa la caja menor desde el banco. Los gastos van al gasto y el faltante se le cobra a la persona responsable de la caja.', l:[['D','5195',180000],['D','1365',20000],['C','1110',200000]], h:'Gastos diversos 180.000; cuenta por cobrar al trabajador 20.000; sale del banco 200.000 para reponer el fondo.'},
     {d:'Se pagan los servicios públicos de agosto: $280.000 desde el banco.', l:[['D','5135',280000],['C','1110',280000]], h:'Gasto por servicios contra bancos.'},
     {auto:true, d:'(Registrado por el auxiliar contable) Por error, el auxiliar volvió a registrar el mismo pago de servicios públicos de $280.000.', l:[['D','5135',280000],['C','1110',280000]], h:''},
-    {d:'Hallazgo del revisor fiscal: el pago de servicios públicos de $280.000 quedó registrado dos veces. Registra el asiento de corrección.', l:[['D','1110',280000],['C','5135',280000]], h:'Se reversa el registro duplicado: lo contrario del asiento erróneo.'},
+    {d:'Hallazgo de la revisión del libro diario: el pago de servicios públicos de $280.000 quedó registrado dos veces. Registra el asiento de corrección.', l:[['D','1110',280000],['C','5135',280000]], h:'Se reversa el registro duplicado: lo contrario del asiento erróneo.'},
     {d:'Se declara y paga a tiempo la retención de julio: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Sin sanción.'},
     {d:'Se paga el segundo canon del leasing: $1.762.500. Interés: 1,5 % del saldo de $59.137.500.', l:[['D','5305',887063],['D','2125',875437],['C','1110',1762500]], h:'Interés = 59.137.500 × 1,5 % = 887.063 (redondeado). Abono = 1.762.500 − 887.063.'},
     {d:'Se paga el arriendo de agosto: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
@@ -249,6 +249,29 @@ var EMPRESA = {
     {d:'Se causa y se paga la nómina administrativa de octubre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en septiembre.'},
     {d:'Gasto de seguro de octubre y depreciación del mes: oficina $100.000, vehículo $1.000.000 y equipos de la nueva tienda $208.333 (25.000.000 ÷ 10 años ÷ 12).', l:[['D','5130',200000],['D','5160',1308333],['C','1705',200000],['C','1592',1308333]], h:'Depreciación total del mes: 100.000 + 1.000.000 + 208.333.'}
    ]}
+  ,
+  {id:'m11', n:'Mes 11 · Noviembre 2026', t:'Requerimiento de la DIAN y revisoría fiscal', sem:'Semestres 8 y 9', nota:'Abre la segunda tienda. La DIAN cruza la información exógena y encuentra una inconsistencia.',
+   ops:[
+    {tipo:'form', d:'La DIAN envía un emplazamiento para corregir: las ventas de enero ($12.000.000) eran gravadas al 19 % y no se declaró su IVA. Café Montaña corrige la declaración. Como corrige después del emplazamiento, la sanción es el 20 % del mayor valor a pagar (art. 644), con mínimo de 10 UVT aproximado a $524.000. Los intereses de mora calculados son $190.000.', h:'Mayor valor = 12.000.000 × 19 %. Sanción = 20 % del mayor valor; si da menos de la mínima, se paga la mínima. Total = impuesto + sanción + intereses.',
+     campos:[['Mayor valor del impuesto',2280000],['Sanción del 20 %',456000],['Sanción mínima aproximada',524000],['Sanción a pagar',524000],['Intereses de mora',190000],['Total a pagar',2994000]]},
+    {d:'Se paga la corrección. Como el IVA ya no se le puede cobrar a los clientes de enero, la empresa lo asume como gasto. La sanción y los intereses de mora son gastos extraordinarios.', l:[['D','5115',2280000],['D','5315',714000],['C','1110',2994000]], h:'IVA asumido como gasto por impuestos (2.280.000) y sanción más intereses como gasto extraordinario (524.000 + 190.000). Ninguno de estos gastos es deducible en renta.'},
+    {tipo:'form', d:'Los socios preguntan si Café Montaña está obligada a tener revisor fiscal. Una sociedad está obligada si al cierre del año anterior tuvo activos brutos de 5.000 salarios mínimos o más, o ingresos brutos de 3.000 salarios mínimos o más (Ley 43 de 1990, art. 13). Calcula los topes con el salario mínimo 2026 ($1.750.905).', h:'Tope de activos = 5.000 × 1.750.905. Tope de ingresos = 3.000 × 1.750.905. Café Montaña tiene activos de unos $209 millones: está muy lejos de los topes y no está obligada. Aun así, los socios deciden contratar una auditoría externa.',
+     campos:[['Tope de activos brutos (5.000 SMMLV)',8754525000],['Tope de ingresos brutos (3.000 SMMLV)',5252715000]]},
+    {d:'Se pagan los honorarios de la auditoría externa: $3.000.000 a un contador público independiente, persona natural declarante y no responsable de IVA. Se le retiene el 10 %.', l:[['D','5110',3000000],['C','2365',300000],['C','1110',2700000]], h:'Honorarios a persona natural: retención del 10 %. El gasto es el valor completo.'},
+    {d:'Se declara y paga a tiempo la retención de octubre: $667.000 ($625.000 de la compra de equipos y $42.000 del arriendo).', l:[['D','2365',667000],['C','1110',667000]], h:'Sin sanción.'},
+    {d:'Se compra café verde a crédito por $22.500.000 para la orden OP-06 (3.000 bolsas).', l:[['D','1405',22500000],['C','2205',22500000]], h:'Materia prima a crédito.'},
+    {d:'Se envía la materia prima a producción, con mano de obra directa de $4.200.000 por pagar y CIF de $3.200.000 pagados por el banco más $100.000 de depreciación de la máquina.', l:[['D','1410',30000000],['C','1405',22500000],['C','2505',4200000],['C','1110',3200000],['C','1592',100000]], h:'22.500.000 + 4.200.000 + 3.300.000 = 30.000.000.'},
+    {d:'Se terminan las 3.000 bolsas de la orden OP-06.', l:[['D','1430',30000000],['C','1410',30000000]], h:'A productos terminados, a $10.000 por bolsa.'},
+    {d:'Se entregan al supermercado 2.500 bolsas a $22.000 más IVA del 5 %, con retención del 2,5 %.', l:[['D','1305',56375000],['D','1355',1375000],['C','4120',55000000],['C','2408',2750000]], h:'Igual que la venta de octubre.'},
+    {d:'En la nueva tienda se venden de contado 500 bolsas a $25.000 más IVA del 5 % a personas naturales.', l:[['D','1110',13125000],['C','4120',12500000],['C','2408',625000]], h:'500 × 25.000 = 12.500.000 más 625.000 de IVA.'},
+    {d:'Costo de las 3.000 bolsas vendidas en el mes.', l:[['D','6120',30000000],['C','1430',30000000]], h:'3.000 × $10.000.'},
+    {d:'El supermercado paga y la empresa le paga al proveedor y a los tostadores.', l:[['D','1110',56375000],['D','2205',22500000],['D','2505',4200000],['C','1305',56375000],['C','1110',26700000]], h:'Igual que en octubre.'},
+    {d:'Se paga el quinto canon del leasing: $1.762.500. Saldo de la deuda: $56.471.596.', l:[['D','5305',847074],['D','2125',915426],['C','1110',1762500]], h:'Interés = 56.471.596 × 1,5 % = 847.074.'},
+    {d:'Se pagan los arriendos de noviembre: el local original ($1.200.000) y el de la nueva tienda ($2.000.000), con retención del 3,5 % sobre cada uno.', l:[['D','5120',3200000],['C','2365',112000],['C','1110',3088000]], h:'Retención = 3,5 % × 3.200.000 = 112.000.'},
+    {d:'Se causa y se paga la nómina administrativa de noviembre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en octubre.'},
+    {d:'Gasto de seguro de noviembre y depreciación del mes (oficina, vehículo y equipos de la nueva tienda).', l:[['D','5130',200000],['D','5160',1308333],['C','1705',200000],['C','1592',1308333]], h:'Igual que en octubre.'}
+   ]}
+
 
 
 
