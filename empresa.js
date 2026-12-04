@@ -12,7 +12,8 @@ var CUENTAS = {
  '1405':'Materias primas', '1410':'Productos en proceso', '1430':'Productos terminados',
  '4120':'Industrias manufactureras (ventas)', '5315':'Gastos extraordinarios (multas y sanciones)',
  '1540':'Flota y equipo de transporte', '2125':'Obligaciones por arrendamiento financiero (leasing)',
- '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera', '6120':'Costo de ventas: industria manufacturera',
+ '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera',
+ '1365':'Cuentas por cobrar a trabajadores', '5195':'Gastos diversos (caja menor)', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -175,6 +176,34 @@ var EMPRESA = {
     {tipo:'form', d:'Presupuesto del segundo semestre: el supermercado renovó el contrato. Se esperan ventas de 15.000 bolsas a $22.000, se quiere terminar con 1.000 bolsas en inventario y hoy no queda ninguna. El costo estándar es $10.000 por bolsa.', h:'Unidades a producir = ventas + inventario final deseado − inventario inicial. Ingresos = unidades vendidas × precio. Costo de ventas = unidades vendidas × costo estándar.',
      campos:[['Ventas presupuestadas (unidades)',15000],['Inventario final deseado (unidades)',1000],['Inventario inicial (unidades)',0],['Unidades a producir',16000],['Ingresos presupuestados',330000000],['Costo de producción presupuestado',160000000],['Costo de ventas presupuestado',150000000],['Utilidad bruta presupuestada',180000000]]}
    ]}
+  ,
+  {id:'m8', n:'Mes 8 · Agosto 2026', t:'Control interno y auditoría', sem:'Semestres 6 a 8', nota:'Además de la producción del mes, el revisor fiscal hace pruebas de control: arqueo de caja menor, revisión del libro diario y conciliación bancaria.',
+   ops:[
+    {d:'Se compra café verde a crédito por $22.500.000 para la orden OP-03 (3.000 bolsas).', l:[['D','1405',22500000],['C','2205',22500000]], h:'Materia prima a crédito.'},
+    {d:'Se envía toda la materia prima a producción.', l:[['D','1410',22500000],['C','1405',22500000]], h:'Materia prima a productos en proceso.'},
+    {d:'Mano de obra directa de la orden OP-03: $4.200.000 por pagar.', l:[['D','1410',4200000],['C','2505',4200000]], h:'MOD a productos en proceso.'},
+    {d:'CIF de la orden OP-03: energía y empaques por $3.200.000 pagados por el banco y depreciación de la máquina $100.000.', l:[['D','1410',3300000],['C','1110',3200000],['C','1592',100000]], h:'CIF a productos en proceso. Costo total: 22.500.000 + 4.200.000 + 3.300.000 = 30.000.000 → $10.000 por bolsa.'},
+    {d:'Se terminan las 3.000 bolsas de la orden OP-03.', l:[['D','1430',30000000],['C','1410',30000000]], h:'De productos en proceso a productos terminados.'},
+    {d:'Se entregan al supermercado 2.500 bolsas a $22.000 más IVA del 5 %, con retención del 2,5 %.', l:[['D','1305',56375000],['D','1355',1375000],['C','4120',55000000],['C','2408',2750000]], h:'Ingreso 55.000.000; IVA 2.750.000; retención 1.375.000; por cobrar 56.375.000.'},
+    {d:'Costo de las 2.500 bolsas vendidas.', l:[['D','6120',25000000],['C','1430',25000000]], h:'2.500 × $10.000.'},
+    {d:'El supermercado paga la factura: $56.375.000.', l:[['D','1110',56375000],['C','1305',56375000]], h:'Se cancela la cuenta por cobrar.'},
+    {d:'Se paga al proveedor de café verde ($22.500.000) y a los tostadores ($4.200.000).', l:[['D','2205',22500000],['D','2505',4200000],['C','1110',26700000]], h:'Dos deudas se cancelan con un solo pago del banco.'},
+    {d:'Se crea una caja menor de $500.000 para gastos pequeños, con un retiro del banco.', l:[['D','1105',500000],['C','1110',500000]], h:'El dinero pasa del banco a la caja.'},
+    {tipo:'form', d:'Arqueo sorpresa de la caja menor: el fondo es de $500.000, hay recibos de gastos (taxis y papelería) por $180.000 y el revisor fiscal cuenta $300.000 en efectivo.', h:'Efectivo que debería haber = fondo − gastos soportados. Faltante = lo que debería haber − lo contado.',
+     campos:[['Fondo de caja menor',500000],['Gastos con soporte',180000],['Efectivo que debería haber',320000],['Efectivo contado',300000],['Faltante',20000]]},
+    {d:'Se reembolsa la caja menor desde el banco. Los gastos van al gasto y el faltante se le cobra a la persona responsable de la caja.', l:[['D','5195',180000],['D','1365',20000],['C','1110',200000]], h:'Gastos diversos 180.000; cuenta por cobrar al trabajador 20.000; sale del banco 200.000 para reponer el fondo.'},
+    {d:'Se pagan los servicios públicos de agosto: $280.000 desde el banco.', l:[['D','5135',280000],['C','1110',280000]], h:'Gasto por servicios contra bancos.'},
+    {auto:true, d:'(Registrado por el auxiliar contable) Por error, el auxiliar volvió a registrar el mismo pago de servicios públicos de $280.000.', l:[['D','5135',280000],['C','1110',280000]], h:''},
+    {d:'Hallazgo del revisor fiscal: el pago de servicios públicos de $280.000 quedó registrado dos veces. Registra el asiento de corrección.', l:[['D','1110',280000],['C','5135',280000]], h:'Se reversa el registro duplicado: lo contrario del asiento erróneo.'},
+    {d:'Se declara y paga a tiempo la retención de julio: $42.000.', l:[['D','2365',42000],['C','1110',42000]], h:'Sin sanción.'},
+    {d:'Se paga el segundo canon del leasing: $1.762.500. Interés: 1,5 % del saldo de $59.137.500.', l:[['D','5305',887063],['D','2125',875437],['C','1110',1762500]], h:'Interés = 59.137.500 × 1,5 % = 887.063 (redondeado). Abono = 1.762.500 − 887.063.'},
+    {d:'Se paga el arriendo de agosto: $1.200.000 con retención del 3,5 %.', l:[['D','5120',1200000],['C','2365',42000],['C','1110',1158000]], h:'Igual que los meses anteriores.'},
+    {d:'Se causa y se paga la nómina administrativa de agosto.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en julio.'},
+    {d:'Gasto de seguro de agosto y depreciación del equipo de oficina y del vehículo (la de la máquina ya fue a producción).', l:[['D','5130',200000],['D','5160',1100000],['C','1705',200000],['C','1592',1100000]], h:'Seguro 200.000; depreciación 100.000 de oficina + 1.000.000 del vehículo.'},
+    {tipo:'form', d:'Conciliación bancaria de agosto: el saldo de bancos en libros es $63.170.795 y el extracto muestra $62.935.795. La diferencia se debe a un GMF de $210.000 y comisiones de $25.000 que el banco cobró y aún no están en libros.', h:'Saldo en libros ajustado = saldo en libros − GMF − comisiones. Debe ser igual al saldo del extracto.', campos:[['Saldo en libros',63170795],['(−) GMF no registrado',210000],['(−) Comisiones no registradas',25000],['Saldo en libros ajustado',62935795],['Saldo según extracto',62935795],['Diferencia',0]]},
+    {d:'Se registran el GMF ($210.000) y las comisiones ($25.000) que aparecieron en el extracto de agosto.', l:[['D','5115',210000],['D','5305',25000],['C','1110',235000]], h:'Igual que en el mes 3: GMF como impuesto y comisiones como gasto financiero.'}
+   ]}
+
 
 
 

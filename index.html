@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.17</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.18</p>
  </section>
 </div>
 
@@ -606,7 +606,7 @@ function revisarSim(){
 
 /* ---------- Empresa ficticia ---------- */
 $('prSeg').onclick = function(e){ var b = e.target.closest('[data-p]'); if (!b) return; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); $('prEmp').hidden = b.dataset.p !== 'emp'; $('prDian').hidden = b.dataset.p !== 'dian'; $('prCalc').hidden = b.dataset.p !== 'calc'; $('prSaber').hidden = b.dataset.p !== 'saber'; };
-function hechas(mid){ return data.emp[mid] || (data.emp[mid] = []); }
+function hechas(mid){ var h = data.emp[mid] || (data.emp[mid] = []); var m = mesDe(mid); if (m) m.ops.forEach(function(op, k){ if (op.auto && h.indexOf(k) < 0) h.push(k); }); return h; }
 function nomCta(c){ return c + ' · ' + CUENTAS[c]; }
 function pintarEmpresa(){
   $('prEmp').innerHTML = '<div class="card hero" style="display:block"><div style="font-size:12px;opacity:.85">Tu empresa de práctica</div><div style="font-size:20px;font-weight:800;margin:2px 0 6px">☕ '+esc(EMPRESA.nombre)+'</div><p style="font-size:13px;line-height:1.55;opacity:.92">'+esc(EMPRESA.historia)+'</p></div>'+
@@ -617,7 +617,7 @@ function pintarEmpresa(){
       if (BLOQUEO_MESES && aviso) return '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 '+esc(m.n)+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">'+esc(m.t)+'. Se desbloquea al terminar el '+esc(prev.n.split(' · ')[0].toLowerCase())+'.</p></div>';
       return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones'+esc(aviso)+'</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
     }).join('')+
-    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 8 · Agosto 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">Control interno y auditoría: arqueo de caja, conciliación y hallazgos. Llega en una próxima actualización.</p></div>';
+    '<div class="card" style="opacity:.7"><b style="font-size:14px">🔜 Mes 9 · Septiembre 2026</b><p class="muted" style="font-size:12.5px;margin-top:4px">Entra un nuevo socio: aumento de capital y reforma de la sociedad. Llega en una próxima actualización.</p></div>';
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-mes]'); if (b) abrirMes(b.dataset.mes); });
 function mesDe(mid){ return EMPRESA.meses.filter(function(m){ return m.id === mid; })[0]; }
@@ -630,7 +630,7 @@ function abrirMes(mid, scrollAct){
     '<div class="card" style="margin-top:10px"><b style="font-size:14px">'+hs.length+' de '+m.ops.length+' operaciones registradas</b><div class="bar" style="margin-top:8px"><i style="width:'+Math.round(hs.length/m.ops.length*100)+'%"></i></div><p class="muted" style="font-size:12px;margin-top:8px">Registra cada operación eligiendo las cuentas y los valores del débito y del crédito. '+esc(m.nota)+'</p></div>';
   m.ops.forEach(function(op, i){
     var done = hs.indexOf(i) > -1;
-    h += '<div class="op'+(done?' done':'')+(i===act?' act':'')+'" id="op'+i+'"><div class="row" style="align-items:flex-start"><span class="num">'+(done?'✓':i+1)+'</span><p class="grow" style="font-size:13.5px;line-height:1.5">'+esc(op.d)+'</p></div>';
+    h += '<div class="op'+(done?' done':'')+(i===act?' act':'')+'" id="op'+i+'"'+(op.auto?' style="border-style:dashed;border-color:#F59E0B"':'')+'><div class="row" style="align-items:flex-start"><span class="num"'+(op.auto?' style="background:#F59E0B"':'')+'>'+(op.auto?'!':done?'✓':i+1)+'</span><p class="grow" style="font-size:13.5px;line-height:1.5">'+esc(op.d)+'</p></div>';
     if (op.tipo === 'nomina') { if (done) h += tablaNomina(); else if (i === act) h += formNomina(); h += '</div>'; return; }
     if (op.tipo === 'form') { if (done) h += '<table class="asi">'+op.campos.map(function(c){ return '<tr><td>'+esc(c[0])+'</td><td class="v">'+(c[0].indexOf('nidades')>-1?c[1]:c[0].indexOf('(%)')>-1?c[1]+' %':pesos(c[1]))+'</td></tr>'; }).join('')+'</table>'; else if (i === act) h += formGen(op); h += '</div>'; return; }
     if (done) h += tablaAsiento(op);
