@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.22</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.23</p>
  </section>
 </div>
 
@@ -771,8 +771,10 @@ function informes(mid){
   er.push({l:'Total ingresos', v:ing, t:1});
   er.push({h:'Costo de ventas'}); cl(function(c){ return c[0]==='6'; }).forEach(function(c){ cos += sal(c); er.push({l:CUENTAS[c], v:sal(c)}); });
   er.push({l:'Utilidad bruta', v:ing-cos, t:1});
-  er.push({h:'Gastos de administración y ventas'}); cl(function(c){ return c[0]==='5'; }).forEach(function(c){ gas += sal(c); er.push({l:CUENTAS[c], v:sal(c)}); });
+  er.push({h:'Gastos operacionales y no operacionales'}); cl(function(c){ return c[0]==='5' && c !== '5405'; }).forEach(function(c){ gas += sal(c); er.push({l:CUENTAS[c], v:sal(c)}); });
   er.push({l:'Total gastos', v:gas, t:1});
+  var impR = mov['5405'] ? sal('5405') : 0;
+  if (impR) { er.push({l:'Utilidad antes de impuestos', v:ing-cos-gas, t:1}); er.push({l:'(−) Impuesto de renta', v:impR}); gas += impR; }
   var util = ing - cos - gas; er.push({l:'Utilidad del ejercicio', v:util, t:1});
   var ac = 0, anc = 0, pas = 0, pat = 0;
   esf.push({h:'Activo corriente'}); cl(function(c){ return /^1[1-4]|^17/.test(c); }).forEach(function(c){ var v = sal(c); if (esContra(c)) { ac -= v; esf.push({l:'(−) '+CUENTAS[c], v:v}); } else { ac += v; esf.push({l:CUENTAS[c], v:v}); } });
