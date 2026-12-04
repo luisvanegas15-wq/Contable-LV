@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.23</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.24</p>
  </section>
 </div>
 
@@ -916,27 +916,32 @@ function abrirCalc(id){
 var SP = null, spTimer = null;
 function pintarSaber(){
   var h = data.saber.slice(-5).reverse(), mejor = data.saber.reduce(function(a, x){ return Math.max(a, x.pct); }, 0);
-  $('prSaber').innerHTML = '<div class="card hero" style="display:block"><div style="font-size:12px;opacity:.85">Prepárate para el examen de Estado</div><div style="font-size:20px;font-weight:800;margin:2px 0 6px">🎓 Simulacro Saber Pro</div><p style="font-size:13px;line-height:1.55;opacity:.92">Preguntas de caso sobre los módulos específicos de Contaduría Pública, con explicación de cada respuesta.'+(mejor ? ' Tu mejor resultado: <b>'+mejor+'%</b>.' : '')+'</p></div>'+
-    '<button class="mat" data-sp="sim"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">⏱️</span><span class="grow"><b>Simulacro completo</b><span class="muted" style="font-size:12px">'+SABER.length+' preguntas · '+(SABER.length*2)+' minutos · resultado al final</span></span><span style="color:var(--muted)">›</span></button>'+
-    Object.keys(SP_MOD).map(function(k){ var n = SABER.filter(function(q){ return q[0]===k; }).length; return '<button class="mat" data-sp="'+k+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+(k==='ic'?'📒':'📈')+'</span><span class="grow"><b>Práctica: '+esc(SP_MOD[k])+'</b><span class="muted" style="font-size:12px">'+n+' preguntas · sin tiempo · explicación inmediata</span></span><span style="color:var(--muted)">›</span></button>'; }).join('')+
+  $('prSaber').innerHTML = '<div class="card hero" style="display:block"><div style="font-size:12px;opacity:.85">Prepárate para el examen de Estado</div><div style="font-size:20px;font-weight:800;margin:2px 0 6px">🎓 Simulacro Saber Pro</div><p style="font-size:13px;line-height:1.55;opacity:.92">'+SABER.length+' preguntas de los módulos específicos de Contaduría Pública y de los genéricos, con explicación de cada respuesta.'+(mejor ? ' Tu mejor resultado: <b>'+mejor+'%</b>.' : '')+'</p></div>'+
+    '<button class="mat" data-sp="simE"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">⏱️</span><span class="grow"><b>Simulacro · módulos específicos</b><span class="muted" style="font-size:12px">30 preguntas de contaduría · 60 minutos · resultado al final</span></span><span style="color:var(--muted)">›</span></button>'+
+    '<button class="mat" data-sp="simG"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">⏱️</span><span class="grow"><b>Simulacro · módulos genéricos</b><span class="muted" style="font-size:12px">32 preguntas (8 de cada módulo) · 64 minutos</span></span><span style="color:var(--muted)">›</span></button>'+
+    '<div class="muted" style="font-size:12px;font-weight:600;margin:12px 4px 6px">Práctica por módulo · sin tiempo · explicación inmediata</div>'+
+    Object.keys(SP_MOD).map(function(k){ var n = SABER.filter(function(q){ return q[0]===k; }).length; return '<button class="mat" data-sp="'+k+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+({ic:'📒',gf:'📈',lc:'📖',rc:'🔢',cc:'⚖️',en:'🇬🇧'})[k]+'</span><span class="grow"><b>'+esc(SP_MOD[k])+'</b><span class="muted" style="font-size:12px">'+n+' preguntas</span></span><span style="color:var(--muted)">›</span></button>'; }).join('')+
     (h.length ? '<div class="card"><h3>Tus últimos simulacros</h3>'+h.map(function(x){ return '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span class="grow">'+esc(x.f)+' · '+esc(x.t)+'</span><b>'+x.pct+'%</b></div>'; }).join('')+'</div>' : '')+
     '<p class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">Preguntas de práctica creadas por LV Studio; no son preguntas oficiales del ICFES.</p>';
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-sp]'); if (b) iniciarSP(b.dataset.sp); });
 function mezclar(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function iniciarSP(modo){
-  var qs = modo === 'sim' ? mezclar(SABER) : mezclar(SABER.filter(function(q){ return q[0]===modo; }));
+  var qs;
+  if (modo === 'simE') qs = mezclar(SABER.filter(function(q){ return SP_ESP.indexOf(q[0]) > -1; })).slice(0, 30);
+  else if (modo === 'simG') { qs = []; SP_GEN.forEach(function(k){ qs = qs.concat(mezclar(SABER.filter(function(q){ return q[0]===k; })).slice(0, 8)); }); qs = mezclar(qs); }
+  else qs = mezclar(SABER.filter(function(q){ return q[0]===modo; }));
   qs = qs.map(function(q){ var o = mezclar([0,1,2,3]); return [q[0], q[1], o.map(function(k){ return q[2][k]; }), o.indexOf(q[3]), q[4]]; });
-  SP = { modo:modo, qs:qs, i:0, resp:[], fin: modo === 'sim' ? Date.now() + qs.length * 120000 : 0 };
+  SP = { modo:modo, qs:qs, i:0, resp:[], fin: modo.indexOf('sim') === 0 ? Date.now() + qs.length * 120000 : 0 };
   clearInterval(spTimer);
   if (SP.fin) spTimer = setInterval(function(){ var t = $('spT'); if (!t) return; var r = SP.fin - Date.now(); if (r <= 0) { clearInterval(spTimer); toast('Se acabó el tiempo'); terminarSP(); return; } t.textContent = '⏱ ' + Math.floor(r/60000) + ':' + String(Math.floor(r/1000)%60).padStart(2,'0'); t.classList.toggle('poco', r < 300000); }, 1000);
   pintarPregunta();
 }
 function pintarPregunta(){
-  var q = SP.qs[SP.i], n = SP.qs.length, prac = SP.modo !== 'sim', r = SP.resp[SP.i];
+  var q = SP.qs[SP.i], n = SP.qs.length, prac = SP.modo.indexOf('sim') !== 0, r = SP.resp[SP.i];
   var h = '<div class="grab"></div><div class="row"><span class="tag" style="background:var(--acc)">'+esc(SP_MOD[q[0]])+'</span><span class="grow"></span>'+(SP.fin?'<span class="timer" id="spT">⏱</span>':'')+'<button class="x" id="spSalir">×</button></div>'+
     '<div class="muted" style="font-size:12px;margin:10px 0 4px">Pregunta '+(SP.i+1)+' de '+n+'</div><div class="bar"><i style="width:'+Math.round(SP.i/n*100)+'%"></i></div>'+
-    '<p style="font-size:15.5px;line-height:1.55;margin:14px 0 4px;font-weight:500">'+esc(q[1])+'</p>';
+    (q[1].indexOf('» ') > -1 ? '<div class="caso" style="margin:14px 0 0;font-size:14px">'+esc(q[1].slice(0, q[1].indexOf('» ')+1).replace(/^Texto: /,''))+'</div><p style="font-size:15.5px;line-height:1.55;margin:12px 0 4px;font-weight:600">'+esc(q[1].slice(q[1].indexOf('» ')+2))+'</p>' : '<p style="font-size:15.5px;line-height:1.55;margin:14px 0 4px;font-weight:500">'+esc(q[1])+'</p>');
   q[2].forEach(function(o, k){
     var cls = '';
     if (r !== undefined) { if (prac) cls = k === q[3] ? ' ok' : (k === r ? ' bad' : ''); else if (k === r) cls = ' sel'; }
@@ -955,7 +960,7 @@ function terminarSP(){
   var bien = 0, porMod = {};
   SP.qs.forEach(function(q, i){ var m = porMod[q[0]] || (porMod[q[0]] = {b:0, n:0}); m.n++; if (SP.resp[i] === q[3]) { bien++; m.b++; } });
   var pct = Math.round(bien / SP.qs.length * 100), d = new Date();
-  data.saber.push({ f: d.getDate()+' '+MESES[d.getMonth()], t: SP.modo === 'sim' ? 'Simulacro' : SP_MOD[SP.modo], pct: pct }); if (data.saber.length > 30) data.saber.shift(); guardar();
+  data.saber.push({ f: d.getDate()+' '+MESES[d.getMonth()], t: SP.modo === 'simE' ? 'Simulacro específico' : SP.modo === 'simG' ? 'Simulacro genérico' : SP_MOD[SP.modo], pct: pct }); if (data.saber.length > 30) data.saber.shift(); guardar();
   var h = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">Resultado</h2><button class="x" data-cerrar>×</button></div>'+
     '<div class="card hero" style="margin-top:12px"><div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="'+(289-289*pct/100)+'"/></svg><div class="in"><b>'+pct+'%</b><span>'+bien+' de '+SP.qs.length+'</span></div></div><div class="grow">'+
     Object.keys(porMod).map(function(k){ var m = porMod[k]; return '<div style="font-size:12.5px;margin-bottom:8px"><div>'+esc(SP_MOD[k])+'</div><b style="font-size:16px">'+m.b+' / '+m.n+'</b></div>'; }).join('')+'</div></div>'+
