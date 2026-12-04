@@ -15,7 +15,8 @@ var CUENTAS = {
  '1399':'Deterioro de cuentas por cobrar', '5199':'Gasto por deterioro de cartera',
  '1365':'Cuentas por cobrar a trabajadores', '5195':'Gastos diversos (caja menor)',
  '3205':'Prima en colocación de acciones', '5140':'Gastos legales',
- '1225':'Inversiones en CDT', '4210':'Ingresos financieros', '5110':'Honorarios', '6120':'Costo de ventas: industria manufacturera',
+ '1225':'Inversiones en CDT', '4210':'Ingresos financieros', '5110':'Honorarios',
+ '1345':'Intereses por cobrar', '2404':'Impuesto de renta por pagar', '5405':'Impuesto de renta (gasto)', '1950':'Activo por impuesto diferido', '6120':'Costo de ventas: industria manufacturera',
  '4135':'Comercio al por mayor y al por menor', '5105':'Gastos de personal', '5120':'Arrendamientos',
  '5135':'Servicios', '5160':'Depreciaciones', '6135':'Costo de ventas: comercio'
 };
@@ -271,6 +272,32 @@ var EMPRESA = {
     {d:'Se causa y se paga la nómina administrativa de noviembre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en octubre.'},
     {d:'Gasto de seguro de noviembre y depreciación del mes (oficina, vehículo y equipos de la nueva tienda).', l:[['D','5130',200000],['D','5160',1308333],['C','1705',200000],['C','1592',1308333]], h:'Igual que en octubre.'}
    ]}
+  ,
+  {id:'m12', n:'Mes 12 · Diciembre 2026', t:'Cierre del año e impuesto de renta', sem:'Semestres 5 a 9', nota:'Último mes del año: además de la operación normal, se hacen los ajustes de cierre, se calcula el impuesto de renta y se prepara el formulario 110.',
+   ops:[
+    {d:'Temporada de Navidad: se compra café verde a crédito por $30.000.000 para la orden OP-07 (4.000 bolsas).', l:[['D','1405',30000000],['C','2205',30000000]], h:'Materia prima a crédito.'},
+    {d:'Se envía la materia prima a producción, con mano de obra directa de $5.600.000 por pagar y CIF de $4.300.000 pagados por el banco más $100.000 de depreciación de la máquina.', l:[['D','1410',40000000],['C','1405',30000000],['C','2505',5600000],['C','1110',4300000],['C','1592',100000]], h:'30.000.000 + 5.600.000 + 4.400.000 = 40.000.000 → $10.000 por bolsa.'},
+    {d:'Se terminan las 4.000 bolsas de la orden OP-07.', l:[['D','1430',40000000],['C','1410',40000000]], h:'A productos terminados.'},
+    {d:'Se entregan al supermercado 3.000 bolsas a $22.000 más IVA del 5 %, con retención del 2,5 %.', l:[['D','1305',67650000],['D','1355',1650000],['C','4120',66000000],['C','2408',3300000]], h:'Igual que la venta de septiembre.'},
+    {d:'En las dos tiendas se venden de contado 1.000 bolsas a $25.000 más IVA del 5 %.', l:[['D','1110',26250000],['C','4120',25000000],['C','2408',1250000]], h:'1.000 × 25.000 = 25.000.000 más 1.250.000 de IVA.'},
+    {d:'Costo de las 4.000 bolsas vendidas.', l:[['D','6120',40000000],['C','1430',40000000]], h:'4.000 × $10.000.'},
+    {d:'El supermercado paga y la empresa le paga al proveedor y a los tostadores.', l:[['D','1110',67650000],['D','2205',30000000],['D','2505',5600000],['C','1305',67650000],['C','1110',35600000]], h:'Igual que en noviembre.'},
+    {d:'Se declara y paga a tiempo la retención de noviembre: $412.000 ($300.000 de honorarios y $112.000 de arriendos).', l:[['D','2365',412000],['C','1110',412000]], h:'Sin sanción.'},
+    {d:'Se paga el sexto canon del leasing: $1.762.500. Saldo de la deuda: $55.556.170.', l:[['D','5305',833343],['D','2125',929157],['C','1110',1762500]], h:'Interés = 55.556.170 × 1,5 % = 833.343.'},
+    {d:'Se pagan los arriendos de diciembre de los dos locales: $3.200.000 con retención del 3,5 %.', l:[['D','5120',3200000],['C','2365',112000],['C','1110',3088000]], h:'Igual que en noviembre.'},
+    {d:'Se causa y se paga la nómina administrativa de diciembre.', l:[['D','5105',NT.gasto],['C','1110',NT.neto+NT.ded+NT.aportes],['C','2510',NT.ces],['C','2515',NT.int],['C','2520',NT.prima],['C','2525',NT.vac]], h:'Igual que en noviembre.'},
+    {d:'Antes del 20 de diciembre se paga la prima del segundo semestre: lo acumulado de julio a diciembre, $'+(6*NT.prima).toLocaleString('es-CO')+'.', l:[['D','2520',6*NT.prima],['C','1110',6*NT.prima]], h:'Seis meses de prima provisionada.'},
+    {d:'Gasto de seguro de diciembre y depreciación del mes (oficina, vehículo y equipos de la nueva tienda).', l:[['D','5130',200000],['D','5160',1308333],['C','1705',200000],['C','1592',1308333]], h:'Igual que en noviembre.'},
+    {d:'Ajuste de cierre: el CDT vence en enero, pero a diciembre ya se ganaron $440.000 de intereses. Se reconocen por devengo.', l:[['D','1345',440000],['C','4210',440000]], h:'Por devengo, el ingreso se reconoce cuando se gana, aunque se cobre después.'},
+    {tipo:'form', d:'Calcula el impuesto de renta del año. La utilidad contable antes de impuestos es $120.731.580. Para llegar a la renta líquida gravable se suman los gastos que la ley no deja restar: sanciones e intereses de mora ($1.238.000), el IVA asumido ($2.280.000), el 50 % del GMF ($305.000 × 50 %) y el deterioro de cartera ($2.625.000), que fiscalmente solo se resta cuando se cumplen requisitos (diferencia temporaria). Tarifa: 35 %, aproximando el impuesto al múltiplo de mil.', h:'Renta líquida = utilidad contable + gastos no deducibles. Impuesto = renta líquida × 35 %. Impuesto diferido = diferencia temporaria × 35 %. Utilidad neta = utilidad antes de impuestos − (impuesto corriente − impuesto diferido).',
+     campos:[['Utilidad antes de impuestos',120731580],['Sanciones e intereses de mora',1238000],['IVA asumido',2280000],['50 % del GMF',152500],['Deterioro de cartera (temporario)',2625000],['Renta líquida gravable',127027080,1000],['Impuesto de renta (35 %)',44459000,1000],['Activo por impuesto diferido',918750],['Utilidad neta del año',77191330,1000]]},
+    {d:'Se reconoce el impuesto de renta corriente del año: $44.459.000.', l:[['D','5405',44459000],['C','2404',44459000]], h:'Gasto por impuesto de renta contra el impuesto por pagar.'},
+    {d:'Se reconoce el activo por impuesto diferido del deterioro de cartera: $918.750 (2.625.000 × 35 %).', l:[['D','1950',918750],['C','5405',918750]], h:'En el futuro ese deterioro será deducible y bajará el impuesto: por eso es un activo, y reduce el gasto por impuesto de este año.'},
+    {d:'Se cruzan con el impuesto por pagar las retenciones que le practicaron a Café Montaña durante el año: $9.875.000.', l:[['D','2404',9875000],['C','1355',9875000]], h:'Las retenciones son pagos adelantados del impuesto: se restan de lo que se debe.'},
+    {tipo:'form', d:'Prepara los renglones principales del formulario 110 del año gravable 2026 (se presenta en 2027). Usa valores fiscales: el patrimonio bruto fiscal no incluye el impuesto diferido y no resta el deterioro de cartera. Como es el primer año que declara, el anticipo para 2027 es el 25 % del impuesto menos las retenciones. Aproxima al múltiplo de mil.', h:'Patrimonio líquido = patrimonio bruto − deudas. Renta líquida = ingresos − costos − deducciones. Anticipo = 25 % × 44.459.000 − 9.875.000. Saldo a pagar = impuesto − retenciones + anticipo.',
+     campos:[['Patrimonio bruto',263852000,1000],['Deudas',139954000,1000],['Patrimonio líquido',123898000,1000],['Ingresos brutos',462440000,1000],['Costos',214100000,1000],['Deducciones',121313000,1000],['Renta líquida gravable',127027000,1000],['Impuesto sobre la renta',44459000,1000],['Retenciones del año',9875000,1000],['Anticipo para el año siguiente',1240000,1000],['Saldo a pagar',35824000,1000]]}
+   ]}
+
 
 
 
