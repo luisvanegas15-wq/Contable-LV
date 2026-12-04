@@ -342,7 +342,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.25</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.26</p>
  </section>
 </div>
 
@@ -505,7 +505,7 @@ function pintarGuias(){
   $('guBar').style.width = Math.round(n / GUIAS.length * 100) + '%';
   $('guLista').innerHTML = GUIAS.map(function(g){
     var ok = data.guias.indexOf(g.id) > -1;
-    return '<button class="mat" data-guia="'+g.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+g.ico+'</span><span class="grow"><b>'+esc(g.n)+'</b><span class="muted" style="font-size:12px">'+esc({rut:'Antes de iniciar actividades',210:'Anual · agosto a octubre',110:'Anual · mayo y junio',300:'Bimestral o cuatrimestral',350:'Mensual',220:'Anual · hasta marzo'}[g.id])+'</span></span><span class="est '+(ok?'a':'p')+'">'+(ok?'Leída':'Nueva')+'</span></button>';
+    return '<button class="mat" data-guia="'+g.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+g.ico+'</span><span class="grow"><b>'+esc(g.n)+'</b><span class="muted" style="font-size:12px">'+esc(g.corto || {rut:'Antes de iniciar actividades',210:'Anual · agosto a octubre',110:'Anual · mayo y junio',300:'Bimestral o cuatrimestral',350:'Mensual',220:'Anual · hasta marzo'}[g.id])+'</span></span><span class="est '+(ok?'a':'p')+'">'+(ok?'Leída':'Nueva')+'</span></button>';
   }).join('');
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-guia]'); if (b) abrirGuia(b.dataset.guia); });

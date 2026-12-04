@@ -156,5 +156,24 @@ var SIMS = {
    ]}
   ],
   nota:'Con este certificado el trabajador llena la cédula general de su formulario 210.'
+ },
+ ica: {
+  titulo:'ICA · práctica',
+  caso:'Café Montaña SAS declara ICA del bimestre en su municipio: ingresos brutos de $25.000.000, de los cuales $1.000.000 fueron devoluciones en ventas. Tarifa de su actividad: 9,66 por mil. Avisos y tableros: 15 % del ICA. Le practicaron reteica por $50.000.',
+  sec:[
+   {t:'Base gravable', c:[
+    {r:'1', l:'Ingresos brutos del periodo', t:'in', v:25000000, h:'Todos los ingresos del bimestre.'},
+    {r:'2', l:'(−) Devoluciones', t:'in', v:1000000, h:'Las devoluciones en ventas se restan.'},
+    {r:'3', l:'Base gravable', t:'calc', f:function(x){ return Math.max(x['1'] - x['2'], 0); }}
+   ]},
+   {t:'Liquidación', c:[
+    {r:'4', l:'ICA (9,66 por mil)', t:'in', v:231840, h:'Base gravable × 9,66 ÷ 1.000.'},
+    {r:'5', l:'Avisos y tableros (15 %)', t:'in', v:34776, h:'15 % del ICA (renglón 4).'},
+    {r:'6', l:'Total impuesto', t:'calc', f:function(x){ return x['4'] + x['5']; }},
+    {r:'7', l:'(−) Reteica que le practicaron', t:'in', v:50000, h:'El valor del enunciado.'},
+    {r:'8', l:'Total a pagar', t:'calc', f:function(x){ return Math.max(x['6'] - x['7'], 0); }}
+   ]}
+  ],
+  nota:'Cada municipio fija sus tarifas, sobretasas y fechas: verifica el acuerdo municipal.'
  }
 };
