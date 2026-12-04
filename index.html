@@ -53,7 +53,7 @@ h2.sec{font-size:21px;margin:2px 0 12px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:8px;transition:width .3s}
 .row{display:flex;align-items:center;gap:10px}
 .grow{flex:1;min-width:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;background:var(--acc);color:#fff}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;background:var(--acc);color:#fff}
 .btn.sec{background:var(--soft);color:var(--acc)}
 .btn.full{width:100%}
 .btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
@@ -238,7 +238,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 
  <!-- INICIO -->
  <section id="v-inicio">
-  <div class="banner">Versión de prueba. Nuevo: simulacro Saber Pro y calculadoras en «Práctica».</div>
+  <div class="banner" id="banPlan" hidden></div>
   <div class="card hero">
    <div class="ring"><svg width="108" height="108"><circle cx="54" cy="54" r="46" stroke="rgba(255,255,255,.2)" stroke-width="10" fill="none"/><circle id="ringC" cx="54" cy="54" r="46" stroke="#5EEAD4" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><div class="in"><b id="ringP">0%</b><span>de la carrera</span></div></div>
    <div class="grow">
@@ -325,6 +325,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
  <!-- MÁS -->
  <section id="v-mas" hidden>
   <h2 class="sec">Más</h2>
+  <div class="card" id="planBox"></div>
   <div class="card">
    <h3>Mi perfil</h3>
    <label class="f" for="pNom" style="margin-top:0">Nombre</label><input id="pNom">
@@ -344,7 +345,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
   <div class="card">
    <h3>📊 Plantillas de Excel</h3>
    <p class="muted" style="margin-bottom:10px">12 hojas listas para usar: progreso de la carrera, ficha resumen, libro diario, mayor y balance, estados financieros, conciliación bancaria, nómina 2026, depreciación, retención e IVA, costos, kardex y calendario tributario.</p>
-   <a class="btn full" href="plantillas/Contable_LV_Plantillas.xlsx" download>⬇️ Descargar plantillas (.xlsx)</a>
+   <a class="btn full" id="dlPlant" href="plantillas/Contable_LV_Plantillas.xlsx" download>⬇️ Descargar plantillas (.xlsx)</a>
    <p class="muted" style="font-size:12px;margin-top:8px">Se abren en Excel o en Google Sheets (Archivo → Importar). Las celdas amarillas son las que llenas tú.</p>
   </div>
   <div class="card">
@@ -360,7 +361,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
    <a class="list-link" href="https://luisvanegas15-wq.github.io/terminos.html" target="_blank" rel="noopener">📄 Términos y privacidad <span>›</span></a>
    <button class="list-link" id="borrar" style="color:var(--bad)">🗑️ Borrar mi progreso <span>›</span></button>
   </div>
-  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.27</p>
+  <p class="muted" style="font-size:12px;text-align:center;line-height:1.6">Contable LV es material de estudio y consulta. No reemplaza la asesoría de un contador público ni la norma oficial.<br>© 2026 LV Studio · Colombia · Versión 1.28</p>
  </section>
 </div>
 
@@ -374,6 +375,7 @@ label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 </div></nav>
 
 <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet"></div></div>
+<div class="ob" id="bloqueo" hidden><div class="wrap"><div style="text-align:center;margin:24px 0 14px"><div class="logo" style="width:64px;height:64px;font-size:22px;border-radius:20px;margin:0 auto 12px">CLV</div><h1 style="font-size:22px">Tu prueba gratis terminó</h1><p class="muted" style="margin-top:6px">Tu progreso está guardado. Elige un plan para seguir estudiando.</p></div><div id="bloqPlanes"></div><div id="bloqAct"></div></div></div>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
@@ -409,6 +411,75 @@ var TOTAL_TEMAS = MATERIAS.reduce(function(a,m){ return a + m.t.length; }, 0);
 function vistos(m){ return (data.vistos[m.id] || []).length; }
 function pctMat(m){ return Math.round(vistos(m) / m.t.length * 100); }
 
+
+/* ---------- Licencias y planes ---------- */
+var LIC_KEY = 'contablelv_lic', LIC_APP = 'CONTABLELV1', TRIAL_DIAS = 7, WA = '573187179215';
+var LIC_PUB = {x:'u84648LjkRUZ5Ngzc454xdkfBZRVBUvZ2WNk08FtEC8', y:'4a5JJ_bFrRqSgDKUYeL8gLKzP9DbK6bF9v0fhK-NimA'};
+var PLANES = {
+ F:{n:'Prueba gratis'}, E:{n:'Prueba terminada'},
+ B:{n:'Ciclo básico', pr:'$59.900 pago único', d:'Semestres 1 a 4, meses 1 a 4 de la empresa ficticia, calculadoras y plantillas.'},
+ P:{n:'Ciclo profesional', pr:'$79.900 pago único', d:'Semestres 5 a 9, las 12 guías y simuladores DIAN, meses 5 a 12 de la empresa, calculadoras, plantillas y Saber Pro.'},
+ C:{n:'Carrera completa', pr:'$119.900 pago único', d:'Todo lo anterior y los certificados.'},
+ X:{n:'Pro con IA', pr:'$149.900 al año', d:'Carrera completa con las actualizaciones de cada año. El tutor con IA llegará como mejora de este plan.'}
+};
+var TODO = 'todo';
+var ACCESO = {
+ F:{sem:[1], guias:['rut'], meses:['m1'], calcs:['iva','uvt'], saber:false, plant:false, certs:false},
+ E:{sem:[], guias:[], meses:[], calcs:[], saber:false, plant:false, certs:false},
+ B:{sem:[1,2,3,4], guias:['rut','220'], meses:['m1','m2','m3','m4'], calcs:TODO, saber:false, plant:true, certs:false},
+ P:{sem:[5,6,7,8,9], guias:TODO, meses:['m5','m6','m7','m8','m9','m10','m11','m12'], calcs:TODO, saber:true, plant:true, certs:false},
+ C:{sem:TODO, guias:TODO, meses:TODO, calcs:TODO, saber:true, plant:true, certs:true},
+ X:{sem:TODO, guias:TODO, meses:TODO, calcs:TODO, saber:true, plant:true, certs:true}
+};
+var lic = null;
+try { lic = JSON.parse(localStorage.getItem(LIC_KEY)) || null; } catch (e) { lic = null; }
+function guardarLic(){ try { localStorage.setItem(LIC_KEY, JSON.stringify(lic)); } catch (e) {} }
+function diasPrueba(){ if (!lic || !lic.trial) return 0; return Math.max(0, TRIAL_DIAS - Math.floor((Date.now() - lic.trial) / 864e5)); }
+function plan(){
+  if (lic && lic.p) { if (lic.p === 'X' && lic.e && new Date(lic.e + 'T23:59:59') < new Date()) return 'C'; return lic.p; }
+  if (lic && lic.trial) return diasPrueba() > 0 ? 'F' : 'E';
+  return 'F';
+}
+function acceso(tipo, id){ var a = ACCESO[plan()][tipo]; if (a === TODO) return true; if (typeof a === 'boolean') return a; return a.indexOf(id) > -1; }
+function planMinimo(tipo, id){ var orden = ['B','P','C']; for (var i = 0; i < orden.length; i++) { var a = ACCESO[orden[i]][tipo]; if (a === TODO || a === true || (a && a.indexOf && a.indexOf(id) > -1)) return orden[i]; } return 'C'; }
+function b64u(bytes){ var s = ''; bytes.forEach(function(b){ s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function deb64u(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }
+async function verificarCodigo(t){
+  try {
+    t = String(t || '').trim(); var m = t.match(/activar=([^&\s]+)/); if (m) t = decodeURIComponent(m[1]);
+    var partes = t.split('.'); if (partes.length !== 2) return null;
+    var carga = new TextDecoder().decode(deb64u(partes[0])), c = carga.split('|');
+    if (c.length !== 3 || c[0].trim().length < 2 || !ACCESO[c[1]] || 'BPCX'.indexOf(c[1]) < 0) return null;
+    var k = await crypto.subtle.importKey('jwk', {kty:'EC', crv:'P-256', x:LIC_PUB.x, y:LIC_PUB.y}, {name:'ECDSA', namedCurve:'P-256'}, false, ['verify']);
+    var ok = await crypto.subtle.verify({name:'ECDSA', hash:'SHA-256'}, k, deb64u(partes[1]), new TextEncoder().encode(LIC_APP + '|' + carga));
+    return ok ? {n:c[0].trim(), p:c[1], e:c[2], t:t} : null;
+  } catch (e) { return null; }
+}
+function activarLic(L){
+  var antes = lic && lic.trial; lic = {n:L.n, p:L.p, e:L.e, t:L.t, trial: antes || Date.now()}; guardarLic();
+  if (!data.nombre || data.nombre === 'Estudiante') { data.nombre = L.n; guardar(); }
+  $('bloqueo').hidden = true; cerrarSheet(); pintar();
+  toast('¡Plan ' + PLANES[L.p].n + ' activado! 🎉');
+}
+function waCompra(p){ return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola LV Studio, quiero el plan ' + PLANES[p].n + ' de Contable LV (' + PLANES[p].pr + ').'); }
+function htmlPlanes(){
+  var actual = plan();
+  return ['B','P','C','X'].map(function(k){ var x = PLANES[k]; return '<div class="card" style="margin-bottom:8px'+(k===actual?';border:2px solid var(--acc)':'')+'"><div class="row"><b class="grow" style="font-size:14.5px">'+x.n+(k===actual?' · tu plan':'')+'</b><b style="color:var(--acc);font-size:13px">'+x.pr+'</b></div><p class="muted" style="font-size:12.5px;margin:4px 0 8px">'+x.d+'</p>'+(k===actual?'':'<a class="btn sec full sm" target="_blank" rel="noopener" href="'+waCompra(k)+'">Comprar por WhatsApp</a>')+'</div>'; }).join('');
+}
+function htmlActivar(){ return '<div class="card"><h3>¿Ya compraste?</h3><p class="muted" style="font-size:12.5px;margin-bottom:8px">Abre el enlace de activación que te enviamos por WhatsApp, o pega aquí el código completo.</p><input id="licCod" placeholder="Pega aquí tu código" autocapitalize="off" autocomplete="off" spellcheck="false"><p id="licErr" style="color:var(--bad);font-size:12.5px;margin-top:6px"></p><button class="btn full" id="licOk" style="margin-top:6px">Activar</button></div>'; }
+function conectarActivar(){ var b = $('licOk'); if (!b) return; b.onclick = async function(){ var L = await verificarCodigo($('licCod').value); if (L) activarLic(L); else $('licErr').textContent = 'El código no es válido. Revisa que esté completo o escríbenos por WhatsApp.'; }; }
+function abrirPlanes(motivo){
+  $('sheet').innerHTML = '<div class="grab"></div><div class="row"><h2 class="grow" style="font-size:19px">🔒 '+esc(motivo || 'Planes de Contable LV')+'</h2><button class="x" data-cerrar>×</button></div>'+
+    '<p class="muted" style="font-size:13px;margin:6px 0 12px">Tu plan actual: <b>'+PLANES[plan()].n+'</b>'+(plan()==='F'?' ('+diasPrueba()+' días restantes)':'')+'. Elige el plan que necesitas:</p>'+htmlPlanes()+htmlActivar();
+  $('sheetBg').hidden = false; $('sheet').scrollTop = 0; conectarActivar();
+}
+function candado(tipo, id){ return '<span class="est p">🔒 '+PLANES[planMinimo(tipo, id)].n+'</span>'; }
+function pintarPlan(){
+  var p = plan(), x = PLANES[p];
+  $('planBox').innerHTML = '<div class="row"><span style="font-size:24px">'+(p==='F'||p==='E'?'🎁':'⭐')+'</span><div class="grow"><b>'+x.n+'</b><div class="muted" style="font-size:12px">'+(p==='F'?diasPrueba()+' días de prueba gratis restantes':p==='E'?'Activa un plan para seguir':lic.n+(lic.e?' · vigente hasta '+lic.e:' · pago único'))+'</div></div><button class="btn sm sec" id="verPlanes">'+(p==='C'||p==='X'?'Ver planes':'Mejorar plan')+'</button></div>';
+  $('verPlanes').onclick = function(){ abrirPlanes(); };
+}
+
 /* ---------- Navegación ---------- */
 var vista = 'inicio';
 function ir(v){
@@ -427,7 +498,7 @@ function pintar(){
   if (vista === 'guias') { pintarGuias(); pintarEmpresa(); pintarCalcs(); pintarSaber(); }
   if (vista === 'glosario') pintarGlosario();
   if (vista === 'calendario') pintarCalendario();
-  if (vista === 'mas') { pintarMas(); pintarCerts(); }
+  if (vista === 'mas') { pintarMas(); pintarCerts(); pintarPlan(); }
 }
 
 /* ---------- Progreso ---------- */
@@ -445,7 +516,10 @@ function filaMateria(m){
 
 /* ---------- Inicio ---------- */
 function pintarInicio(){
-  var pr = progreso();
+  var pr = progreso(), pp = plan();
+  $('banPlan').hidden = pp !== 'F';
+  if (pp === 'F') $('banPlan').innerHTML = '🎁 Prueba gratis: te quedan <b>'+diasPrueba()+' días</b>. Incluye el glosario, el semestre 1, la guía del RUT y el mes 1 de la empresa. <a href="#" id="banVer" style="color:inherit;font-weight:700">Ver planes</a>';
+  if ($('banVer')) $('banVer').onclick = function(e){ e.preventDefault(); abrirPlanes(); };
   $('hola').textContent = 'Hola' + (data.nombre ? ', ' + data.nombre : '') + ' 👋';
   $('heroUni').textContent = 'Contaduría Pública' + (data.uni ? ' · ' + data.uni : '');
   $('ringP').textContent = pr.pct + '%';
@@ -495,10 +569,11 @@ function abrirMateria(id){
     '<label class="f" for="mNota">Nota final (0 a 5)</label><input id="mNota" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="Ej.: 4.2" value="'+(data.nota[m.id] !== undefined ? data.nota[m.id] : '')+'"></div>'+
     '<div class="card"><h3>Temas <small id="mCnt">'+v.length+'/'+m.t.length+' vistos</small></h3><div class="bar" style="margin-bottom:6px"><i id="mBar" style="width:'+pctMat(m)+'%"></i></div>'+
     m.t.map(function(t,i){ var on = v.indexOf(i) > -1, r = RES[m.id] && RES[m.id][i];
+      if (!acceso('sem', m.sem)) r = null;
       return '<div class="tema'+(on?' on':'')+'" data-t="'+i+'"><button class="ck" aria-label="Marcar visto">'+(on?'✓':'')+'</button><button class="tx" data-tx="'+i+'"><span>'+esc(t)+'</span>'+(r?'<i>Ver ▾</i>':'')+'</button></div>'+
         (r ? '<div class="expl" id="ex'+i+'" hidden>'+esc(r[0])+(r[1] ? '<div class="ej">✏️ '+esc(r[1])+'</div>' : '')+'</div>' : '');
     }).join('')+'</div>'+
-    (RES[m.id] ? '<p class="muted" style="font-size:12px;margin:0 4px">Toca un tema para leer su resumen y marca ✓ cuando lo hayas visto.</p>' : '<div class="banner" style="margin-bottom:0">📚 Los resúmenes de esta materia llegan en la próxima actualización.</div>');
+    (!acceso('sem', m.sem) ? '<button class="banner" style="width:100%;text-align:left;margin-bottom:0" data-planes="Resúmenes del '+m.sem+'.º semestre">🔒 Los resúmenes y ejemplos de esta materia están en el plan <b>'+PLANES[planMinimo('sem', m.sem)].n+'</b>. Toca para ver los planes.</button>' : '') + (RES[m.id] && acceso('sem', m.sem) ? '<p class="muted" style="font-size:12px;margin:0 4px">Toca un tema para leer su resumen y marca ✓ cuando lo hayas visto.</p>' : '<div class="banner" style="margin-bottom:0">📚 Los resúmenes de esta materia llegan en la próxima actualización.</div>');
   $('sheetBg').hidden = false;
   $('mEst').onclick = function(ev){ var b = ev.target.closest('[data-e]'); if (!b) return; data.estado[m.id] = b.dataset.e; guardar(); this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); }); pintar(); };
   $('mNota').onchange = function(){ var n = parseFloat(this.value.replace(',','.')); if (isNaN(n)) { delete data.nota[m.id]; } else { n = Math.max(0, Math.min(5, n)); data.nota[m.id] = n; this.value = n; if (n >= 3 && data.estado[m.id] !== 'a') { data.estado[m.id]='a'; $('mEst').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.e==='a'); }); toast('¡Materia aprobada! 🎉'); } } guardar(); pintar(); };
@@ -522,8 +597,8 @@ function pintarGuias(){
   $('guP').textContent = n + ' de ' + GUIAS.length + ' guías leídas';
   $('guBar').style.width = Math.round(n / GUIAS.length * 100) + '%';
   $('guLista').innerHTML = GUIAS.map(function(g){
-    var ok = data.guias.indexOf(g.id) > -1;
-    return '<button class="mat" data-guia="'+g.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+g.ico+'</span><span class="grow"><b>'+esc(g.n)+'</b><span class="muted" style="font-size:12px">'+esc(g.corto || {rut:'Antes de iniciar actividades',210:'Anual · agosto a octubre',110:'Anual · mayo y junio',300:'Bimestral o cuatrimestral',350:'Mensual',220:'Anual · hasta marzo'}[g.id])+'</span></span><span class="est '+(ok?'a':'p')+'">'+(ok?'Leída':'Nueva')+'</span></button>';
+    var ok = data.guias.indexOf(g.id) > -1, ac = acceso('guias', g.id);
+    return '<button class="mat" '+(ac?'data-guia':'data-planes')+'="'+(ac?g.id:esc(g.n))+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+g.ico+'</span><span class="grow"><b>'+esc(g.n)+'</b><span class="muted" style="font-size:12px">'+esc(g.corto || {rut:'Antes de iniciar actividades',210:'Anual · agosto a octubre',110:'Anual · mayo y junio',300:'Bimestral o cuatrimestral',350:'Mensual',220:'Anual · hasta marzo'}[g.id])+'</span></span><span class="est '+(ok?'a':'p')+'">'+(ok?'Leída':'Nueva')+'</span></button>';
   }).join('');
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-guia]'); if (b) abrirGuia(b.dataset.guia); });
@@ -632,6 +707,8 @@ function pintarEmpresa(){
       var h = hechas(m.id).length, n = m.ops.length, p = Math.round(h/n*100);
       var prev = EMPRESA.meses[mi-1];
       var aviso = prev && hechas(prev.id).length < prev.ops.length ? ' · mejor después del '+prev.n.split(' · ')[0].toLowerCase() : '';
+      if (!acceso('meses', m.id)) return '<button class="mat" data-planes="'+esc(m.n)+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+'</span></span>'+candado('meses', m.id)+'</button>';
+      if (prev && !acceso('meses', prev.id)) aviso = '';
       if (BLOQUEO_MESES && aviso) return '<div class="card" style="opacity:.7"><b style="font-size:14px">🔒 '+esc(m.n)+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">'+esc(m.t)+'. Se desbloquea al terminar el '+esc(prev.n.split(' · ')[0].toLowerCase())+'.</p></div>';
       return '<button class="mat" data-mes="'+m.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">📒</span><span class="grow"><b>'+esc(m.n)+'</b><span class="muted" style="font-size:12px">'+esc(m.t)+' · '+h+'/'+n+' operaciones'+esc(aviso)+'</span><span class="bar"><i style="width:'+p+'%"></i></span></span><span class="est '+(h===n?'a':h?'c':'p')+'">'+(h===n?'Listo':h?'En curso':'Nuevo')+'</span></button>';
     }).join('')+
@@ -899,7 +976,7 @@ function descargarExcel(mid){
 
 /* ---------- Calculadoras ---------- */
 function pintarCalcs(){
-  $('prCalc').innerHTML = CALCS.map(function(c){ return '<button class="mat" data-calc="'+c.id+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+c.ico+'</span><span class="grow"><b>'+esc(c.n)+'</b><span class="muted" style="font-size:12px">'+esc(c.d)+'</span></span><span style="color:var(--muted)">›</span></button>'; }).join('') +
+  $('prCalc').innerHTML = CALCS.map(function(c){ var ac = acceso('calcs', c.id); return '<button class="mat" '+(ac?'data-calc="'+c.id:'data-planes="'+esc(c.n))+'"><span style="font-size:24px;width:44px;height:44px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none">'+c.ico+'</span><span class="grow"><b>'+esc(c.n)+'</b><span class="muted" style="font-size:12px">'+esc(c.d)+'</span></span>'+(ac?'<span style="color:var(--muted)">›</span>':candado('calcs', c.id))+'</button>'; }).join('') +
     '<p class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">Valores 2026. Herramientas de estudio: verifica siempre la norma vigente.</p>';
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-calc]'); if (b) abrirCalc(b.dataset.calc); });
@@ -942,7 +1019,7 @@ function pintarSaber(){
     (h.length ? '<div class="card"><h3>Tus últimos simulacros</h3>'+h.map(function(x){ return '<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);font-size:13px"><span class="grow">'+esc(x.f)+' · '+esc(x.t)+'</span><b>'+x.pct+'%</b></div>'; }).join('')+'</div>' : '')+
     '<p class="muted" style="font-size:11.5px;text-align:center;margin-top:6px">Preguntas de práctica creadas por LV Studio; no son preguntas oficiales del ICFES.</p>';
 }
-document.addEventListener('click', function(e){ var b = e.target.closest('[data-sp]'); if (b) iniciarSP(b.dataset.sp); });
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-sp]'); if (!b) return; if (!acceso('saber')) { abrirPlanes('Simulacro Saber Pro'); return; } iniciarSP(b.dataset.sp); });
 function mezclar(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function iniciarSP(modo){
   var qs;
@@ -1014,7 +1091,7 @@ CERTS.push({id:'completa', n:'Carrera completa de Contaduría Pública · Contab
 function pintarCerts(){
   $('certLista').innerHTML = CERTS.map(function(c){
     var r = c.req(), ok = r.every(function(x){ return x[1]; });
-    return '<div class="cert"><div class="row"><span style="font-size:22px">'+(ok?'🏅':'🔒')+'</span><div class="grow"><b style="font-size:14px">'+esc(c.n)+'</b><div class="muted" style="font-size:12px">'+esc(c.d)+'</div></div>'+(ok?'<button class="btn sm" data-cert="'+c.id+'">Descargar</button>':'')+'</div>'+
+    return '<div class="cert"><div class="row"><span style="font-size:22px">'+(ok?'🏅':'🔒')+'</span><div class="grow"><b style="font-size:14px">'+esc(c.n)+'</b><div class="muted" style="font-size:12px">'+esc(c.d)+'</div></div>'+(ok ? (acceso('certs') ? '<button class="btn sm" data-cert="'+c.id+'">Descargar</button>' : '<button class="btn sm sec" data-planes="Certificados">🔒 Carrera completa</button>') : '')+'</div>'+
       '<div class="req">'+r.map(function(x){ return '<div class="'+(x[1]?'ok':'')+'">'+(x[1]?'✓ ':'○ ')+esc(x[0])+'</div>'; }).join('')+'</div></div>';
   }).join('') + '<p class="muted" style="font-size:11.5px;margin-top:8px">El certificado sale con el nombre de tu perfil: escríbelo completo antes de descargarlo.</p>';
 }
@@ -1033,6 +1110,7 @@ function descargarCert(id){
   setTimeout(function(){ window.print(); setTimeout(function(){ var x = $('pgCert'); if (x) x.remove(); }, 1500); }, 300);
 }
 
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-planes]'); if (b) abrirPlanes(b.dataset.planes); });
 /* ---------- Glosario ---------- */
 var gArea = 'todo', gLetra = '';
 var GL = GLOSARIO.slice().sort(function(a,b){ return a[0].localeCompare(b[0],'es'); });
@@ -1095,6 +1173,7 @@ function descargarIcs(c){
 /* ---------- Más ---------- */
 function opcionesSem(sel){ sel.innerHTML = PENSUM.map(function(s){ return '<option value="'+s.s+'">'+s.s+'.º semestre</option>'; }).join(''); }
 function pintarMas(){
+  $('dlPlant').onclick = function(e){ if (!acceso('plant')) { e.preventDefault(); abrirPlanes('Plantillas de Excel'); } };
   $('pNom').value = data.nombre; $('pUni').value = data.uni; if (!$('pSem').options.length) opcionesSem($('pSem')); $('pSem').value = data.sem;
   $('temaSeg').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === data.tema); });
 }
@@ -1130,6 +1209,16 @@ function iniciar(){
     guardar(); $('ob').hidden = true; pintar(); toast('¡Bienvenido a Contable LV!');
   };
 }
+if (!lic) { lic = {trial: Date.now()}; guardarLic(); }
+function revisarBloqueo(){ if (plan() === 'E') { $('bloqPlanes').innerHTML = htmlPlanes(); $('bloqAct').innerHTML = htmlActivar(); $('bloqueo').hidden = false; conectarActivar(); } }
+async function leerEnlace(){
+  var m = (location.hash || '').match(/activar=([^&]+)/);
+  if (m) { var L = await verificarCodigo(decodeURIComponent(m[1])); try { history.replaceState(null, '', location.pathname); } catch (e) {} if (L) { activarLic(L); return; } toast('Ese enlace de activación no es válido'); }
+  if (lic && lic.t) { var V = await verificarCodigo(lic.t); if (!V) { lic = {trial: lic.trial || Date.now()}; guardarLic(); pintar(); } }
+  revisarBloqueo();
+}
+window.addEventListener('hashchange', leerEnlace);
+leerEnlace();
 iniciar();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
